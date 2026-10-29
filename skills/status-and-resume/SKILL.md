@@ -1,6 +1,6 @@
 ---
 name: status-and-resume
-description: "Answer 'where are we?', 'status?', 'what's left?' and resume interrupted work in lmerynda's projects without redoing it. Use when the user asks for status, comes back after a break, when resuming a thread, session or worktree, and during long runs to send unprompted updates."
+description: "Answer 'where are we?', 'status?', 'what's left?' and resume interrupted work in lmerynda's projects without redoing it. Use when the user asks for status, comes back after a break, when resuming a thread, session or worktree (including a pasted thread id, a codex://threads link or 'our last conversation'), and during long runs to send unprompted updates."
 ---
 
 # Status and resume
@@ -27,6 +27,7 @@ Group by stream when several run at once. For a catch-up over a whole chat, use 
 
 ## Resuming
 
+- A pasted thread or session id, a `codex://threads/<id>` link, or a mention of the last conversation is yours to resolve. Find that transcript in the locations under Transcripts in `../lmerynda-mode/references/harness.md`: match the id in file names, else grep the session metadata. Stay inside the current project. Never ask the user to recap it, and never answer from an unrelated chat.
 - Read the trail first: the thread, `git log`, the worktrees and their branches, plan docs, the decision log. The trail is authoritative. Don't re-derive it or redo finished work.
 - Report the resume point (what the prior run finished, what you take over) before continuing.
 - A specific prior session to take over follows the Session pickup playbook in **lmerynda-mode**. Stopping cleanly for a later resume follows Pause safely.
