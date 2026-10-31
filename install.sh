@@ -6,6 +6,24 @@ root="$(cd "$(dirname "$0")" && pwd)"
 begin='<!-- lmerynda-skills:steering:begin -->'
 end='<!-- lmerynda-skills:steering:end -->'
 
+# --check: report installed skills and steering that are missing or differ from this repo; exit 1 on drift.
+if [ "${1:-}" = "--check" ]; then
+  drift=0
+  for target in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
+    installed="$(awk -v b="$begin" -v e="$end" '$0==e{skip=0} skip{print} $0==b{skip=1}' "$target" 2>/dev/null || true)"
+    if [ "$installed" != "$(cat "$root/core/steering.md")" ]; then echo "stale steering: $target"; drift=1; fi
+  done
+  for dest in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+    for skill in "$root"/skills/*/; do
+      name="$(basename "$skill")"
+      if [ ! -d "$dest/$name" ]; then echo "missing: $dest/$name"; drift=1
+      elif ! diff -rq "$skill" "$dest/$name" >/dev/null 2>&1; then echo "stale: $dest/$name"; drift=1; fi
+    done
+  done
+  [ "$drift" = 0 ] && echo "installed skills and steering match $root"
+  exit "$drift"
+fi
+
 install_steering() {
   target="$1"
   mkdir -p "$(dirname "$target")"

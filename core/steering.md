@@ -55,4 +55,5 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 - `/lmerynda-mode` (`$lmerynda-mode` in Codex) for deliberate heavy runs: it routes to playbooks and principle skills.
 - Granular skills load themselves when they match: **git-discipline**, **live-verification**, **status-and-resume**, **supervisor-worker**, and the `principle-*` skills.
+- Asked whether skills are loaded, or starting a heavy run: compare your loaded skill list with the repo's `skills/` and name what is missing. `sh install.sh --check` lists missing or stale installs.
 - Skills come from `F:\projects\lmerynda-skills`. Edit there and reinstall, never edit the installed copies. A nightly sweep proposes skill changes on local `reflect/*` branches for weekly review.
