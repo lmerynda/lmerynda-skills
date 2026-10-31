@@ -28,7 +28,8 @@ Every brief names:
 - Read each worker's diff or artifact, not only its summary. Green tests are an input to a verdict, not the verdict.
 - A worker that stalls or loops gets stopped and replaced by a fresh one with consolidated scope.
 - Keep one owner for any exclusive resource across workers: the game, a Unity Editor, a device, a port.
-- Merge landed streams into main, delete their worktrees and branches, push nothing.
+- Keep a roster of every session, worktree and subagent you started (id, branch, state) and show it in each status report, so the user never has to ask what is running.
+- When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
 - Keep a decision log via the **show-me-your-work** skill.
 
 ## Where the model belongs
