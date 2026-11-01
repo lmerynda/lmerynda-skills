@@ -38,6 +38,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 
 - `tools/extract.js`: typed prompts from Claude Code and Codex transcripts, with the agent text each one answered.
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
+- `tools/find-old-root.js`: after a project move, lists files and worktree links that still point at the old location.
 - `tools/port-pstack.js`: re-ports pstack from upstream.
 
 ## Credit
