@@ -14,7 +14,7 @@ Read the state before answering: `git status`, `git log --oneline` since the wor
 - **Done.** What landed, with commits.
 - **In progress.** What is running now and who runs it (session, worktree, background agent).
 - **Left.** What remains, in order.
-- **Blocked.** What waits on the user, as decisions with your recommended answer.
+- **Blocked.** What waits on the user, readable on its own: each decision with your recommended answer, and each human-only step (a sign-in, a hardware action) as one numbered action with its link or tab already open. When the user is away, put this block first. Keep it current, and check the result yourself as soon as they say it is done.
 - **State.** Commit and push state: what is committed, what is uncommitted, and that nothing was pushed.
 
 Group by stream when several run at once. For a catch-up over a whole chat, use the **ketchup** skill. To rebuild context across several recent chats, use the **recall** skill.
