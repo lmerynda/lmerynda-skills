@@ -30,10 +30,18 @@ function walk(d, pred, acc = []) {
   return acc;
 }
 
+// Decodes line by line: one string for a whole rollout can pass V8's 512 MB string limit.
 function lines(p) {
   let buf = fs.readFileSync(p);
   if (p.endsWith('.zst')) buf = zlib.zstdDecompressSync(buf);
-  return buf.toString('utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const out = [];
+  for (let start = 0; start < buf.length;) {
+    let end = buf.indexOf(10, start);
+    if (end < 0) end = buf.length;
+    if (end > start) try { out.push(JSON.parse(buf.toString('utf8', start, end))); } catch {}
+    start = end + 1;
+  }
+  return out;
 }
 
 function clean(text) {
