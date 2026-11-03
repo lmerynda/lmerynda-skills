@@ -40,6 +40,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 ## Replies
 
+- A new question gets its answer first. Never resend an earlier report unless asked.
 - Lead with the outcome, short and concrete. Say what is not done or not verified.
 - End every report on finished work with what is left and the item you recommend next, unasked.
 - Give real judgments. Disagree when it is true.
