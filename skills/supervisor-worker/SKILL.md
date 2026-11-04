@@ -30,6 +30,7 @@ Every brief names:
 - Keep one owner for any exclusive resource across workers: the game, a Unity Editor, a device, a port.
 - Merge landed streams into main, delete their worktrees and branches, push nothing.
 - Keep a decision log via the **show-me-your-work** skill.
+- Creative or visual work handed to another agent or model gets review rounds. After each pass, put its in-product capture beside the reference, send back a scored gap list against the brief's criteria, and repeat until the gaps close or both sides agree. A first pass is never the deliverable.
 
 ## Where the model belongs
 
