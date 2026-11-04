@@ -18,6 +18,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 ## While iterating
 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
+- Iterate on the fastest real surface that exercises the change, such as a browser or headless build before a heavy editor or packaged client. If the only loop is slow, propose or build the faster harness first and give the time per loop for each.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
 - Show screenshots of visual changes without being asked. Keep screenshots out of the repo.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
