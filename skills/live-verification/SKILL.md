@@ -20,6 +20,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
 - Show screenshots of visual changes without being asked. Keep screenshots out of the repo.
+- Before designing toward a named reference, collect the real references first (the project's screenshot folders, saved captures, the named product itself), note what makes them work, and judge every candidate side by side with them. Save where the references live to project memory.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
 - Run live checks from a separate worktree when other sessions work in the main checkout.
 
