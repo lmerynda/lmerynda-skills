@@ -19,6 +19,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
+- When Docker or WSL stops answering (often after a reboot), run `scripts/container-up.sh` yourself and rerun the blocked check. Restarting the runtime is reversible and never the user's call, so never report the check as not run for this. Say in the report that you restarted a runtime other sessions share.
 - Show screenshots of visual changes without being asked. Keep screenshots out of the repo.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
 - Run live checks from a separate worktree when other sessions work in the main checkout.
