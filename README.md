@@ -39,6 +39,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 - `tools/extract.js`: typed prompts from Claude Code and Codex transcripts, with the agent text each one answered.
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
 - `tools/port-pstack.js`: re-ports pstack from upstream.
+- `tools/yes-gate-guard.js`: Claude Code Stop hook that sends a turn back when it ends by asking permission for a reversible step. Wire it in `~/.claude/settings.json` (command in the file header); `--test` runs its fixtures.
 
 ## Credit
 

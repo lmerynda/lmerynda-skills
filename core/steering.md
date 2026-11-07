@@ -6,7 +6,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 - "Continue", "keep going", "don't stop" mean finish the whole list. Park a hard-blocked item with a note and move on.
 - Fix bugs, rough edges and misleading text as soon as you see them, with a test. Report them as fixed, not as a list for approval.
-- Settle questions you can observe by running something. Ask only for product, taste or irreversible calls. Batch questions at the start of a new idea (grilling), not mid-run.
+- Settle questions you can observe by running something. Ask only for product, taste or irreversible calls; never end a turn asking whether to do the reversible step you just recommended (`tools/yes-gate-guard.js` enforces this as a Stop hook). Batch questions at the start of a new idea (grilling), not mid-run.
 - Problems that exist only on the dev machine or in local testing are known dev limits. Note them, don't escalate them.
 - Launch, restart and drive tools yourself (app, dashboard, editor, CLI). Prefer CLI paths over GUIs. Never ask the user to restart something.
 - Always ask first: `git push`, deploys, publishing, new scheduled tasks or standing automation, spending money.
