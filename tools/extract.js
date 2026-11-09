@@ -103,10 +103,23 @@ for (const { tool, f } of sources) {
 }
 
 rows.sort((a, b) => a.ts.localeCompare(b.ts));
+// A forked or resumed session replays its parent's prompts. Keep the earliest copy and list the forks on it,
+// so one conversation is not counted as several. Short openers with no prev ("continue") are too common to match on.
+const seen = new Map();
+let dropped = 0;
+const kept = rows.filter(r => {
+  if (!r.prev && r.text.length < 80) return true;
+  const key = JSON.stringify([r.text, r.prev]), first = seen.get(key);
+  if (!first) { seen.set(key, r); return true; }
+  if (first.session === r.session) return true; // the same prompt again in one session is a re-ask, which is signal
+  if (!(first.forks ??= []).includes(r.session)) first.forks.push(r.session);
+  dropped++;
+  return false;
+});
 fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
 fs.writeFileSync(args.out, args.out.endsWith('.tsv')
-  ? rows.map(r => [r.tool, r.ts.slice(0, 10), r.project, r.text.slice(0, 600)].join('\t')).join('\n')
-  : rows.map(r => JSON.stringify(r)).join('\n'));
+  ? kept.map(r => [r.tool, r.ts.slice(0, 10), r.project, r.text.slice(0, 600)].join('\t')).join('\n')
+  : kept.map(r => JSON.stringify(r)).join('\n'));
 if (args.state) fs.writeFileSync(args.out + '.next-state.json', JSON.stringify(next, null, 1));
-const sessions = new Set(rows.map(r => r.session)).size;
-console.log(`${rows.length} prompts from ${sessions} sessions; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started`);
+const sessions = new Set(kept.map(r => r.session)).size;
+console.log(`${kept.length} prompts from ${sessions} sessions; dropped ${dropped} replayed by forks; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started`);
