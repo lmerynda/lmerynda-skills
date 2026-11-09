@@ -28,5 +28,6 @@ Group by stream when several run at once. For a catch-up over a whole chat, use 
 ## Resuming
 
 - Read the trail first: the thread, `git log`, the worktrees and their branches, plan docs, the decision log. The trail is authoritative. Don't re-derive it or redo finished work.
+- After a reboot, OS update or pause, check what the run needs against what is actually running: servers, dev stacks, containers, watchers, background jobs. Relaunch each dead one yourself from its recorded start command and wait a bounded time for it to answer before going on. A handoff saying something is running is history, not state.
 - Report the resume point (what the prior run finished, what you take over) before continuing.
 - A specific prior session to take over follows the Session pickup playbook in **lmerynda-mode**. Stopping cleanly for a later resume follows Pause safely.
