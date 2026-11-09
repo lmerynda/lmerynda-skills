@@ -105,7 +105,10 @@ const FIXES = {
     ['4. Apply the **unslop** skill to the reply.', '4. Write the reply per the mode\'s reply rules.'],
     ['No PR, no babysit, no `architect`', 'No commit, no `architect`'],
   ],
-  'lmerynda-mode/playbooks/pause-safely.md': [['No PR and no push unless you already had one out.', 'No push.']],
+  'lmerynda-mode/playbooks/pause-safely.md': [
+    ['No PR and no push unless you already had one out.', 'No push.'],
+    ['and gotchas. For the compaction trigger', "and gotchas. List every process the work depends on with its exact start command (or the project's restart-all script), not just that it is running. For the compaction trigger"],
+  ],
   'lmerynda-mode/playbooks/perf-issue.md': [['5. Cite the measurement in the PR.', '5. Cite the measurement in the commit message.']],
   'lmerynda-mode/playbooks/hillclimb.md': [['Run **Landing** with the accepted commits stacked in the order they landed.', 'Run **Landing** with the accepted commits in the order they landed.']],
 };

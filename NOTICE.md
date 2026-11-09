@@ -6,4 +6,4 @@ Ported from pstack commit `1ba91fc` (pstack 0.15.36) by `tools/port-pstack.js`, 
 
 Written here: `core/steering.md`, `lmerynda-mode` (modeled on poteto-mode), git-discipline, live-verification, status-and-resume, supervisor-worker, reflect-sweep, reflect-digest, and `tools/`.
 
-To re-sync with upstream, clone pstack and run `node tools/port-pstack.js <pstack>/skills .`, then review the diff. An exact fix that no longer matches upstream fails loudly.
+To re-sync with upstream, clone pstack and run `node tools/port-pstack.js <pstack>/skills .`, then review the diff. An exact fix that no longer matches upstream fails loudly. The port rewrites ported files, so an edit made here to one of them must also go in `FIXES` in that script, or the next re-sync drops it.
