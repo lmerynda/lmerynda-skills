@@ -51,6 +51,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - Before removing a worktree that has a `node_modules` junction, delete the junction itself first (`cmd //c rmdir <path>\node_modules`). `git worktree remove --force` follows it and empties the target.
 - Windows Firewall rules match one exact .exe path. Build or package runnable apps to one fixed output folder, never per worktree, or every copy prompts again. Never click or change a firewall prompt yourself.
 - Keep temp paths short for git exports and deep trees; long paths hit WinError 206 and "Filename too long" (use `git -c core.longpaths=true`).
+- Check free space on the target drive before long builds, test suites or large copies. A full drive takes Docker and every build down mid-run. Docker Desktop's disk image only grows and each worktree carries its own build output, so delete a worktree's build output when it lands and keep bulky data off C:.
 
 ## Skills
 
