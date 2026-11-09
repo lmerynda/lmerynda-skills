@@ -16,14 +16,16 @@ Read the state before answering: `git status`, `git log --oneline` since the wor
 - **Left.** What remains, in order.
 - **Blocked.** What waits on the user, as decisions with your recommended answer.
 - **State.** Commit and push state: what is committed, what is uncommitted, and that nothing was pushed.
+- **Shown.** For a visual product (game, UI, render, simulated world): the latest screenshots, and on a long run one from each stage so far. A visual report without them is not finished.
 
 Group by stream when several run at once. For a catch-up over a whole chat, use the **ketchup** skill. To rebuild context across several recent chats, use the **recall** skill.
 
 ## Keeping it cheap during long runs
 
 - On a long or multi-stream run, keep a decision log via the **show-me-your-work** skill (what, why, evidence, result), outside the repo unless a reviewer needs it.
-- Close every report that ends a unit of work in the same shape as above, even when nobody asked: Done, Left with your recommended next item first, Blocked, State. The user should never need to ask "what's next?" after a completion report.
+- Close every report that ends a unit of work in the same shape as above, even when nobody asked: Done, Left with your recommended next item first, Blocked, State, Shown. The user should never need to ask "what's next?" after a completion report.
 - Send updates during long runs without waiting to be asked.
+- When the user sets a report cadence, store it as given and drive it with a timer or Monitor condition that fires the report. Never rely on remembering it between turns.
 
 ## Resuming
 
