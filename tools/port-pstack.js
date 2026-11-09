@@ -1,12 +1,16 @@
 // Port selected pstack skills and playbooks into lmerynda-skills, swapping Cursor specifics for Claude Code and Codex.
 // usage: node tools/port-pstack.js <pstack/skills dir> <lmerynda-skills repo>
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const [src, repo] = process.argv.slice(2);
 
 const SKILLS = ['architect', 'arena', 'automate-me', 'benchmark-checklist', 'blast-radius', 'bro', 'correct', 'create-verification-skill',
   'figure-it-out', 'how', 'in-your-own-words', 'interrogate', 'ketchup', 'maintain-verification-skill', 'recall', 'reflect',
-  'sharpen', 'show-me-your-work', 'swarm', 'tdd',
+  'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd',
   ...fs.readdirSync(src).filter(d => d.startsWith('principle-'))];
+// statechart's test corpus is 376 files that every install would copy twice. Run it from a pstack clone.
+const SKIP = /[\\/]statechart[\\/]scripts[\\/]test[\\/]/;
+// Upstream PRs not merged yet, applied after the port as [patch in tools/patches, skill]. A patch fails loudly once upstream takes it: delete it then.
+const PATCHES = [['statechart-windows.patch', 'statechart']];
 const PLAYBOOKS = ['authoring-a-skill', 'autonomous-run', 'bug-fix', 'eval', 'feature', 'hillclimb', 'investigation', 'pause-safely',
   'perf-issue', 'prototype', 'refactoring', 'runtime-forensics', 'session-pickup', 'trace-forensics'];
 // Skills whose second model seat is a different family (pstack's grok seat). Elsewhere grok is the fast code model.
@@ -94,6 +98,12 @@ const FIXES = {
       'Never edit the installed copies under `~/.claude/skills/` or `~/.codex/skills/`. Edit the skill in the lmerynda-skills repo (or the project repo for a project skill), then reinstall with `install.sh`. Never push.'],
   ],
   'show-me-your-work/SKILL.md': [[' (the **unslop** skill applies to log text too)', '']],
+  'statechart/SKILL.md': [['The first run installs TLC and Java with mise and needs the network.',
+    'The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash.']],
+  'statechart/scripts/package.json': [
+    ['"@cursor-skill/statechart"', '"statechart"'],
+    [',\n  "scripts": {\n    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"\n  },\n  "devDependencies": {\n    "fast-check": "4.5.3"\n  }', ''],
+  ],
   'swarm/SKILL.md': [
     ['`environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user\'s computer.',
       '`run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Workers that write get their own git worktree.'],
@@ -136,7 +146,7 @@ function walk(d) {
 for (const s of SKILLS) {
   const out = path.join(repo, 'skills', s);
   fs.rmSync(out, { recursive: true, force: true });
-  for (const f of walk(path.join(src, s))) port(f, path.join(out, path.relative(path.join(src, s), f)), s, false);
+  for (const f of walk(path.join(src, s)).filter(f => !SKIP.test(f))) port(f, path.join(out, path.relative(path.join(src, s), f)), s, false);
   const skillMd = fs.readFileSync(path.join(out, 'SKILL.md'), 'utf8');
   if (/^disable-model-invocation: true/m.test(skillMd)) {
     fs.mkdirSync(path.join(out, 'agents'), { recursive: true });
@@ -144,6 +154,9 @@ for (const s of SKILLS) {
   }
 }
 for (const p of PLAYBOOKS) port(path.join(src, 'poteto-mode', 'playbooks', p + '.md'), path.join(repo, 'skills', 'lmerynda-mode', 'playbooks', p + '.md'), 'lmerynda-mode', true);
+
+for (const [patch, skill] of PATCHES)
+  execFileSync('git', ['apply', '-p4', `--directory=skills/${skill}`, path.join(__dirname, 'patches', patch)], { cwd: repo, stdio: 'inherit' });
 
 console.log(SKILLS.length, 'skills,', PLAYBOOKS.length, 'playbooks');
 console.log(leftovers.join('\n'));

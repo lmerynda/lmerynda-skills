@@ -22,6 +22,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 - Code crossing a function boundary → the **architect** skill.
 - Parallel fan-out → the **swarm** skill for coverage, races and exploration. **arena** for design or code bakeoffs, and for creative variants (independent seeds, generate wide, narrow to the best few).
 - Contested design or a risky diff → the **interrogate** skill before landing. The **blast-radius** skill when the change can break something outside the diff.
+- Someone must judge how a system moves between states, or a bug is best shown as a path through states → read the **statechart** skill and follow it.
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
 - Shipping UI, a game, a CLI or a service → the **live-verification** skill. Reproduce bugs yourself on the same surface.
 - Running a benchmark or reporting a number you measured → the **benchmark-checklist** skill.
@@ -119,6 +120,7 @@ A large or cross-cutting effort, or work the user steps away from, routes to the
 - **Authoring or modifying a skill.** Writing or editing a SKILL.md. Skills live in the lmerynda-skills repo.
 - **Eval.** Testing whether a skill or prompt change changes agent behavior before keeping it.
 - **Autonomous run.** A long task driven to a checkable exit condition without stopping.
+- **Orchestrate.** A standing multi-day project handed to one coordinator chat: many streams, dozens of agents, few human turns.
 - **Session pickup.** Resuming a prior agent's in-flight work from its trail.
 - **Pause safely.** Suspending work cleanly so it can be resumed.
 - **Worktree cleanup.** Pruning merged or abandoned worktrees to a main-only end state.

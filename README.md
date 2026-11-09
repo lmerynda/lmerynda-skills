@@ -9,7 +9,7 @@ How I work with Claude Code and Codex, as an always-on steering file, a router s
 | Steering | `core/steering.md`: autonomy, git, verification, design, Windows gotchas | every session, via `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` |
 | Router | `lmerynda-mode`: maps a task to a playbook and the skills it needs | by hand: `/lmerynda-mode`, `$lmerynda-mode` in Codex |
 | Granular skills | `git-discipline`, `live-verification`, `status-and-resume`, `supervisor-worker`, 24 `principle-*` skills | by the agent, when a description matches |
-| Workflow skills | `how`, `architect`, `arena`, `swarm`, `interrogate`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `correct`, `reflect`, `automate-me`, and more | by hand or routed from a playbook |
+| Workflow skills | `how`, `architect`, `arena`, `swarm`, `interrogate`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `statechart`, `correct`, `reflect`, `automate-me`, and more | by hand or routed from a playbook |
 | Feedback loop | `reflect-sweep` nightly, `reflect-digest` weekly | scheduled tasks in the Claude desktop app |
 
 Terms are defined in [GLOSSARY.md](GLOSSARY.md).
