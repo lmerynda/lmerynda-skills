@@ -19,7 +19,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
-- Show screenshots of visual changes without being asked. Keep screenshots out of the repo.
+- Show a proof pack for every visual change without being asked. Capture old (main) and new (branch) at the same moment and state. Label each image OLD or NEW in large text in a fixed position. Crop to the changed region, with the full screen as an inset. For anything that moves or is a flow, add a short side-by-side clip. If the pair looks identical, the crop is wrong or the change did not land. Label concept art as concept and show it next to a current in-product capture. A question about a visual comes with its images. Keep proof packs out of the repo.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
 - Run live checks from a separate worktree when other sessions work in the main checkout.
 
@@ -33,4 +33,4 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 ## Report
 
-Say what you drove, on which surface, and what you saw: the command and its output, or the screenshot. "Inconclusive" or the wrong surface is not a pass. Say so.
+Say what you drove, on which surface, and what you saw: the command and its output, or the screenshot. "Inconclusive" or the wrong surface is not a pass. Say so. A visual change is reported with its proof pack, not a description of it.
