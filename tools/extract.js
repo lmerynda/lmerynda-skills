@@ -42,15 +42,27 @@ function clean(text) {
 }
 
 // Each parser yields { ts, text, prev } for the user's typed prompts, in order.
+// A message the user types while a turn runs is stored as a queued_command attachment, not a user event.
+// One that arrives later as an ordinary user event too is yielded once.
 function* claudeSession(events) {
   let prev = '';
+  const queued = new Set();
   for (const o of events) {
+    const a = o.attachment;
+    if (o.type === 'attachment' && !o.isSidechain && a && a.type === 'queued_command' && a.origin && a.origin.kind === 'human') {
+      const q = typeof a.prompt === 'string' ? a.prompt : Array.isArray(a.prompt) ? a.prompt.filter(b => b.type === 'text').map(b => b.text).join(' ') : '';
+      if (q && !NOISE.test(q.trim())) { queued.add(clean(q)); yield { ts: o.timestamp, text: clean(q), prev, cwd: o.cwd }; }
+      continue;
+    }
     if (o.isSidechain || !o.message) continue;
     const c = o.message.content;
     const texts = typeof c === 'string' ? [c] : Array.isArray(c) ? c.filter(b => b.type === 'text').map(b => b.text) : [];
     if (o.type === 'assistant') { const t = clean(texts.join(' ')); if (t) prev = t; continue; }
     if (o.type !== 'user' || o.isMeta || (o.origin && o.origin.kind !== 'human')) continue;
-    for (const t of texts) if (!NOISE.test(t.trim())) yield { ts: o.timestamp, text: clean(t), prev, cwd: o.cwd };
+    for (const t of texts) {
+      if (NOISE.test(t.trim()) || queued.delete(clean(t))) continue;
+      yield { ts: o.timestamp, text: clean(t), prev, cwd: o.cwd };
+    }
   }
 }
 
