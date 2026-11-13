@@ -31,6 +31,7 @@ Every brief names:
 - Keep one owner for any exclusive resource across workers: the game, a Unity Editor, a device, a port.
 - Keep a roster of every session, worktree and subagent you started (id, branch, state) and show it in each status report, so the user never has to ask what is running.
 - When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
+- A temporary override of a stored setting or mode is logged with the reason that justifies it. When that reason ends, revert the override and stop any watcher or supervisor started for the old goal, then report both. Never leave the user to undo it.
 - Keep a decision log via the **show-me-your-work** skill.
 
 ## Where the model belongs
