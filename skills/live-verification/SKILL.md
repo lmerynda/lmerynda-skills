@@ -10,7 +10,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 ## Drive the surface yourself
 
 - **Web UI:** the Claude browser pane (`preview_start`, then read the page or screenshot it), or Playwright from a script for repeatable checks.
-- **Desktop app or game:** computer use, or the project's own driver scripts. Read state from the screen or from the game's own data, then act and read again.
+- **Desktop app or game:** computer use, or the project's own driver scripts. Read state from the screen or from the game's own data, then act and read again. Before launching or acting, ask the OS what is already running (processes, windows, displays) and attach to a running instance instead of starting a second one; never take that state from memory.
 - **Unity:** the `unity` CLI. Open with `unity open <path>`, wait for `unity status`, run tests with `unity command --project-path <path> run_tests`, read the console with `get_console_logs`. Close the Editors you opened.
 - **CLI or service:** run the real binary against real or stub services that speak the real protocol, and read the actual output.
 - The project's own verify skill wins when it has one (`.claude/skills/verify-*`). The **create-verification-skill** skill builds one when it doesn't.
