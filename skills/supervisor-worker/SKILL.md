@@ -28,6 +28,7 @@ Every brief names:
 
 - Read each worker's diff or artifact, not only its summary. Green tests are an input to a verdict, not the verdict.
 - A worker that stalls or loops gets stopped and replaced by a fresh one with consolidated scope.
+- Drive workers yourself. Send each one concrete instructions through its session (send_message, or its `codex://threads/<id>` link in Codex), check the result, and restart it if it is stuck. Never say you cannot steer a worker before trying, and never answer "wake" or "take over" with a status digest or a verbatim relay.
 - Keep one owner for any exclusive resource across workers: the game, a Unity Editor, a device, a port.
 - Keep a roster of every session, worktree and subagent you started (id, branch, state) and show it in each status report, so the user never has to ask what is running.
 - When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
