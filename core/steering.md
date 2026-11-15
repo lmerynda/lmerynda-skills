@@ -32,7 +32,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 - No backwards compatibility in any project. Migrate callers and delete the old path in one change.
 - APIs and CLIs are called mostly by AI agents. Prefer small composable commands over one large call.
-- Ask why each process, layer, dependency or special case is needed. Remove before adding.
+- Ask why each process, layer, dependency or special case is needed. Remove before adding. Asked to remove a behavior, remove it with its guards and nothing else; propose any new detection or safeguard separately, after the removal is verified.
 
 ## Corrections
 
