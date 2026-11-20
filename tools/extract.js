@@ -19,7 +19,17 @@ const home = os.homedir();
 const SELF = /\[lmerynda-(sweep|digest)\]/;
 // Sessions another agent started (review councils, dispatched workers) open with a role brief, not a user prompt.
 const AGENT_BRIEF = /^(Act as |You are (a|an|the) )/;
-const NOISE = /^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff)/;
+// A session a program started (Claude Agent SDK entrypoint, a Codex originator other than the interactive clients)
+// that holds a single prompt is a one-shot harness run: a bench task, an eval judge, a lesson miner. Nobody typed it.
+// SDK sessions with follow-ups stay, since some UIs on the SDK carry a person's prompts.
+const INTERACTIVE_CODEX = /^(Codex Desktop|codex_cli_rs|codex_vscode)$/;
+function programmatic(tool, events) {
+  if (tool === 'claude') return events.some(o => o.type === 'user' && /^sdk/.test(o.entrypoint || ''));
+  const meta = events.find(o => o.type === 'session_meta');
+  const origin = meta && meta.payload && meta.payload.originator;
+  return !!origin && !INTERACTIVE_CODEX.test(origin);
+}
+const NOISE =/^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff)/;
 
 function walk(d, pred, acc = []) {
   if (!fs.existsSync(d)) return acc;
@@ -85,7 +95,7 @@ const sources = [
 ];
 
 const rows = [], next = { sessions: { ...state.sessions } };
-let skippedActive = 0, skippedSelf = 0, skippedAgent = 0;
+let skippedActive = 0, skippedSelf = 0, skippedAgent = 0, skippedHarness = 0;
 for (const { tool, f } of sources) {
   const mtime = fs.statSync(f).mtimeMs;
   if (mtime < since) continue;
@@ -96,6 +106,7 @@ for (const { tool, f } of sources) {
   const prompts = [...(tool === 'claude' ? claudeSession(events) : codexSession(events))];
   if (prompts.length && SELF.test(prompts[0].text)) { skippedSelf++; continue; }
   if (prompts.length && AGENT_BRIEF.test(prompts[0].text)) { skippedAgent++; continue; }
+  if (prompts.length === 1 && programmatic(tool, events)) { skippedHarness++; continue; }
   const project = tool === 'codex' ? codexProject(events) : path.basename(String((prompts.find(p => p.cwd) || {}).cwd || path.dirname(f)));
   const fresh = prompts.filter(p => p.text && Date.parse(p.ts) > mark);
   for (const p of fresh) rows.push({ tool, session: id, project, ts: p.ts, prev: p.prev.slice(0, 400), text: p.text.slice(0, 1500) });
@@ -122,4 +133,4 @@ fs.writeFileSync(args.out, args.out.endsWith('.tsv')
   : kept.map(r => JSON.stringify(r)).join('\n'));
 if (args.state) fs.writeFileSync(args.out + '.next-state.json', JSON.stringify(next, null, 1));
 const sessions = new Set(kept.map(r => r.session)).size;
-console.log(`${kept.length} prompts from ${sessions} sessions; dropped ${dropped} replayed by forks; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started`);
+console.log(`${kept.length} prompts from ${sessions} sessions; dropped ${dropped} replayed by forks; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started, ${skippedHarness} one-shot harness runs`);
