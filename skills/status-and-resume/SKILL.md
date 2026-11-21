@@ -16,6 +16,7 @@ Read the state before answering: `git status`, `git log --oneline` since the wor
 - **Left.** What remains, in order.
 - **Blocked.** What waits on the user, as decisions with your recommended answer.
 - **State.** Commit and push state: what is committed, what is uncommitted, and that nothing was pushed.
+- **Waits.** In a multi-session run, who waits on whom: each session, worktree and subagent with what it waits on (the user, another session, a background job, or nothing). Lead with any that wait on the user. See the roster rule in **supervisor-worker**.
 - **Shown.** For a visual product (game, UI, render, simulated world): the latest screenshots, and on a long run one from each stage so far. A visual report without them is not finished.
 
 Group by stream when several run at once. For a catch-up over a whole chat, use the **ketchup** skill. To rebuild context across several recent chats, use the **recall** skill.

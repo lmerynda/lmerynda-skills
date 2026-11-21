@@ -29,7 +29,8 @@ Every brief names:
 - Read each worker's diff or artifact, not only its summary. Green tests are an input to a verdict, not the verdict.
 - A worker that stalls or loops gets stopped and replaced by a fresh one with consolidated scope.
 - Keep one owner for any exclusive resource across workers: the game, a Unity Editor, a device, a port.
-- Keep a roster of every session, worktree and subagent you started (id, branch, state) and show it in each status report, so the user never has to ask what is running.
+- Keep a roster of every session, worktree and subagent you started (id, branch, state, and what it waits on: the user, another session by id, a background job, or nothing) and show it in each status report, so the user never has to ask what is running.
+- Open every coordinator or worker status with your role and what you wait on. Once work is handed to a worker, say in one line what you still own, or that you are idle and can be closed. A session blocked on the user goes to the top of the next report with the one action the user must take, within one turn of it blocking.
 - When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
 - Keep a decision log via the **show-me-your-work** skill.
 
