@@ -40,6 +40,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
 - `tools/port-pstack.js`: re-ports pstack from upstream.
 - `tools/yes-gate-guard.js`: Claude Code Stop hook that sends a turn back when it ends by asking permission for a reversible step. Wired by hand in `~/.claude/settings.json` (command in the file header), because `install.sh` does not touch settings; `--test` runs its fixtures.
+- `tools/commit-guard.js`: Claude Code PreToolUse hook on Bash that denies a `git commit` staging images, video, audio, archives or files over 5 MB, unless the path is listed in the repo's `.commit-allow`. Wired by hand in `~/.claude/settings.json` (command in the file header); `--test` runs its fixtures.
 
 ## Credit
 

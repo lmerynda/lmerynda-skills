@@ -11,7 +11,7 @@ description: "Commit, merge and push rules for lmerynda's repos. Use whenever yo
 - When the live surface is unavailable (the app or game is closed, the user is away, the device is busy), commit once the code and targeted tests are done. Write `not verified live` in the commit body and the report, and run the live check when the surface is back. Never let finished features pile up uncommitted waiting for it.
 - Planning, audit, proposal and docs-only work gets committed too.
 - Stage only the files this task produced, by path. Never `git add -A` in a tree other sessions share.
-- Never commit credentials, private transcripts, caches, generated images, art iterations, training data or large artifacts. Commit the spec, findings or minimal fixture derived from them. Images go to the scratchpad or an ignored `target/` folder.
+- Never commit credentials, private transcripts, caches, generated images, art iterations, training data or large artifacts. Commit the spec, findings or minimal fixture derived from them. Images go to the scratchpad or an ignored `target/` folder. `tools/commit-guard.js` enforces the binary and size part as a hook in Claude Code; a file that truly belongs goes in the repo's `.commit-allow`.
 - Always make a new commit. Never `--amend`, rebase published history or squash unless the user says so for that case.
 - No attribution lines in messages. Commit identity follows the project's AGENTS.md.
 - When the working tree holds other changes, check the commit's tree on its own: export it with `git checkout-index -a --prefix=C:/t/x/` (keep the path short). To stage partial content under `autocrlf=input`, use `git hash-object -w --path <file>` with `git update-index` so line endings still convert.
