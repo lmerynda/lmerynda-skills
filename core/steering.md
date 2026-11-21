@@ -10,6 +10,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - On a live run, or when the user is away, never end a turn on a question about a reversible step inside the goal. Take the sensible default, do it, and report it as a decision taken.
 - Problems that exist only on the dev machine or in local testing are known dev limits. Note them, don't escalate them.
 - Launch, restart and drive tools yourself (app, dashboard, editor, CLI). Prefer CLI paths over GUIs. Never ask the user to restart something.
+  - Before deleting, moving or force-killing state outside git (a live app's files or compiled output, a database, a signed-in app), learn how that state regenerates, back it up with a restore you have tried, and name what the user would lose (sign-in, unsaved work, loaded add-ons). Prefer the app's own rebuild or graceful-close path.
 - Always ask first: `git push`, deploys, publishing, new scheduled tasks or standing automation, spending money.
 
 ## Git
