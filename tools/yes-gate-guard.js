@@ -12,7 +12,7 @@ const ASK_FIRST = /\b(push|deploy|publish|post|send|delete|remove|drop|wipe|purc
 // The desktop app's wrap_up tool carries the turn's closing question in input.ask, outside the message text.
 // An ask is always a question, so a bare next step ("Build the X scenarios next?") is an offer too.
 const NEXT_STEP = /^(?:yes,? )?(build|start|go on|continue|fix|make|run|add|cover|tune|measure|apply|write|implement|test|try|do|finish|wire|extend|update|move on)\b|\bnext\?$/i;
-const CHOICE = /^(which|what|how|where|who)\b|\bor\b/i;
+const CHOICE = /\b(which|what|how|where|who)\b|\bor\b/i;
 function judgeAsk(ask) {
   const q = (ask || '').trim();
   if (!q.endsWith('?') || ASK_FIRST.test(q) || CHOICE.test(q)) return '';
@@ -78,22 +78,64 @@ const ASK_FIXTURES = [
   ['Push the 3 commits?', false],
   ['Merge into main and delete the worktree?', false],
   ['Which UI direction?', false],
+  ['Build which option?', false],
   ['Faction-first layout or size-first?', false],
 ];
 
-if (process.argv.includes('--test')) {
+function runTests() {
   let bad = 0;
   for (const [text, block] of FIXTURES) if (!!judge(text) !== block) { bad++; console.log(`misjudged (expected ${block ? 'block' : 'allow'}): ${text}`); }
   for (const [ask, block] of ASK_FIXTURES) if (!!judgeAsk(ask) !== block) { bad++; console.log(`misjudged ask (expected ${block ? 'block' : 'allow'}): ${ask}`); }
-  const n = FIXTURES.length + ASK_FIXTURES.length;
+  // The block cap: MAX_BLOCKS per user turn, reset by a new typed user message.
+  const os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yes-gate-test-'));
+  const transcript = path.join(dir, 't.jsonl');
+  const hook = { transcript_path: transcript, session_id: path.basename(dir), stop_hook_active: true };
+  fs.writeFileSync(transcript, JSON.stringify({ type: 'user', uuid: 'u1', message: { content: 'go' } }) + '\n');
+  const turn1 = [1, 2, 3].map(() => allowBlock(hook));
+  fs.appendFileSync(transcript, JSON.stringify({ type: 'user', uuid: 'u2', message: { content: 'next' } }) + '\n');
+  const turn2 = allowBlock(hook);
+  if (String(turn1) !== 'true,true,false' || !turn2) { bad++; console.log(`block cap wrong: turn 1 ${turn1}, turn 2 ${turn2}`); }
+  const n = FIXTURES.length + ASK_FIXTURES.length + 1;
   console.log(bad ? `${bad} fixture(s) misjudged` : `ok: ${n} fixtures`);
   process.exit(bad ? 1 : 0);
 }
 
-let input = '';
-process.stdin.on('data', d => (input += d)).on('end', () => {
-  let hook = {}; try { hook = JSON.parse(input || '{}'); } catch {}
-  if (hook.stop_hook_active || !hook.transcript_path) return;
-  let reason = ''; try { reason = judge(lastAssistantText(hook.transcript_path)) || judgeAsk(lastWrapUpAsk(hook.transcript_path)); } catch { return; }
-  if (reason) process.stdout.write(JSON.stringify({ decision: 'block', reason }));
-});
+// The key of the user's last typed message, so blocks are counted per user turn.
+function lastUserKey(transcriptPath) {
+  const lines = fs.readFileSync(transcriptPath, 'utf8').split('\n');
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!lines[i].trim()) continue;
+    let ev; try { ev = JSON.parse(lines[i]); } catch { continue; }
+    const c = ev.message && ev.message.content;
+    if (ev.type === 'user' && !ev.isSidechain && !ev.isMeta && (typeof c === 'string' || (c || []).some(p => p.type === 'text'))) return ev.uuid || String(i);
+  }
+  return '';
+}
+
+// At most MAX_BLOCKS per user turn. The guard keeps its own count instead of returning early on
+// stop_hook_active: in the desktop app the guard was seen not blocking an ending its judge blocks,
+// most likely because another Stop hook had already set that flag.
+const MAX_BLOCKS = 2;
+function allowBlock(hook) {
+  const os = require('os'), path = require('path');
+  const file = path.join(os.tmpdir(), `yes-gate-${String(hook.session_id || 'x').replace(/[^\w-]/g, '')}.json`);
+  const key = lastUserKey(hook.transcript_path);
+  let state = {}; try { state = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+  const blocks = state.key === key ? state.blocks || 0 : 0;
+  if (blocks >= MAX_BLOCKS) return false;
+  fs.writeFileSync(file, JSON.stringify({ key, blocks: blocks + 1 }));
+  return true;
+}
+
+if (require.main !== module) module.exports = { judge, judgeAsk };
+else if (process.argv.includes('--test')) runTests();
+else {
+  let input = '';
+  process.stdin.on('data', d => (input += d)).on('end', () => {
+    let hook = {}; try { hook = JSON.parse(input || '{}'); } catch {}
+    if (!hook.transcript_path) return;
+    let reason = ''; try { reason = judge(lastAssistantText(hook.transcript_path)) || judgeAsk(lastWrapUpAsk(hook.transcript_path)); } catch { return; }
+    if (reason && allowBlock(hook)) process.stdout.write(JSON.stringify({ decision: 'block', reason }));
+  });
+}
