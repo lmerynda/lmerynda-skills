@@ -19,6 +19,7 @@ description: "Commit, merge and push rules for lmerynda's repos. Use whenever yo
 ## Worktrees
 
 - One worktree per parallel stream or writing subagent. Never two writers in one checkout.
+- Before creating a branch or worktree, state its base and where it will land. Use the integration branch the project declares in its memory or docs, else main. Never add commits to a branch another stream already ingested; cut a fresh branch from it.
 - When a stream lands: close every process bound to its worktree (Unity or other Editors, dev servers, game builds), merge its branch into main, remove the worktree, delete the branch. An Editor left open on a worktree holds its files and steals the foreground from sessions that drive the desktop. The end state the user wants is main only with a clean tree.
 - On Windows, delete any `node_modules` junction inside the worktree first (`cmd //c rmdir <path>\node_modules`, then confirm it is gone). `git worktree remove --force` follows junctions and empties the target.
 - For a full cleanup, follow the Worktree cleanup playbook in **lmerynda-mode**.
@@ -35,5 +36,7 @@ Local commits and pushes are separate actions.
 - Local main may be far ahead of origin on purpose. A push publishes every earlier unpushed commit too, so say how many commits it would publish.
 
 ## Report
+
+A report about a branch starts with its `node <lmerynda-skills>/tools/branch-state.js --base <integration branch> <branch>` line: base, commits ahead and behind, merged or not.
 
 End every report that changed files with the commits made (short SHA and subject) and a plain statement that nothing was pushed, or exactly what was pushed with approval.
