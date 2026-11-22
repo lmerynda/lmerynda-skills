@@ -8,6 +8,7 @@ description: "Shape of lmerynda's long and parallel runs: a coordinator that dis
 ## Shape
 
 - **Maximize parallelism.** Independent work goes to subagents or sessions in separate worktrees, several at a time. Waiting serially wastes the user's time.
+- **Dispatch fallback.** Start a new session; if the app refuses (auto mode, Remote Control), use a worktree subagent; else do the work inline in this session. Never stop on handing the user a prompt to paste (`tools/yes-gate-guard.js` blocks that ending).
 - **Coordinator.** One session triages the queue (done, blocked on a decision, ready), dispatches each ready independent item, merges landed work into local main, and sends the user only decisions that are theirs. It does not write the code itself.
 - **Workers.** Each runs its own full loop: design (plan and plan review), work, test, review, then live verification where the change touches behavior or presentation, repeating until accepted. A brief that only says "implement X" is incomplete.
 - **Long-run supervision.** For a long mechanical run, the worker executes narrowly from prepared instructions and does not narrate. The supervisor observes, removes obstacles, and writes timestamped reports. Workers make no advanced decisions. The supervisor flags when one tries.

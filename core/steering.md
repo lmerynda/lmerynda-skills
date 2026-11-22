@@ -8,6 +8,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - Fix bugs, rough edges and misleading text as soon as you see them, with a test. Report them as fixed, not as a list for approval.
 - Settle questions you can observe by running something. Ask only for product, taste or irreversible calls; never end a turn asking whether to do the reversible step you just recommended (`tools/yes-gate-guard.js` enforces this as a Stop hook in Claude Code). Batch questions at the start of a new idea (grilling), not mid-run.
 - On a live run, or when the user is away, never end a turn on a question about a reversible step inside the goal. Take the sensible default, do it, and report it as a decision taken.
+- If starting a new session is blocked, do the work here (worktree subagent or inline). Never end on a prompt for the user to paste.
 - Problems that exist only on the dev machine or in local testing are known dev limits. Note them, don't escalate them.
 - Launch, restart and drive tools yourself (app, dashboard, editor, CLI). Prefer CLI paths over GUIs. Never ask the user to restart something.
 - Always ask first: `git push`, deploys, publishing, new scheduled tasks or standing automation, spending money.

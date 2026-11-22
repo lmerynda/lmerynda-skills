@@ -8,6 +8,8 @@ Where the ported pstack skills meet Claude Code and Codex. pstack was written fo
 - Codex: its native subagent tool when the session has one. Otherwise run `codex exec -C <worktree> -s workspace-write -o <result file> "<brief>"` from the shell.
 - Cross-family seat from Claude Code: `codex exec` as above. There is no `claude` CLI on PATH, so Codex cannot start Claude seats.
 
+- Desktop app sessions: starting a new session fails while the user is connected over Remote Control, and auto mode can refuse it. Fall back to a worktree subagent or inline work (supervisor-worker Dispatch fallback).
+
 ## Loops and waiting
 
 - Claude Code: `/loop` for a self-paced loop, ScheduleWakeup for a delayed check, Monitor for waiting on a condition, background Bash for long commands (you are woken when it exits).
