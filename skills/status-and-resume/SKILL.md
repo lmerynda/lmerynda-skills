@@ -9,13 +9,13 @@ The user comes back often and asks where things stand. Make that cheap.
 
 ## Answering "where are we?"
 
-Read the state before answering: `git status`, `git log --oneline` since the work started, `git worktree list`, running processes and background agents, the plan doc or todo, and the decision log if one exists. Then answer in this shape, short:
+Read the state before answering: `git fetch`, then `git status` and ahead/behind of each branch against its upstream, `git log --oneline` since the work started, `git worktree list`, running processes and background agents, the plan doc or todo, and the decision log if one exists. Then answer in this shape, short:
 
 - **Done.** What landed, with commits.
 - **In progress.** What is running now and who runs it (session, worktree, background agent).
 - **Left.** What remains, in order.
 - **Blocked.** What waits on the user, readable on its own: each decision with your recommended answer, and each human-only step (a sign-in, a hardware action) as one numbered action with its link or tab already open. When the user is away, put this block first. Keep it current, and check the result yourself as soon as they say it is done.
-- **State.** Commit and push state: what is committed, what is uncommitted, and that nothing was pushed.
+- **State.** Commit and push state: what is committed, what is uncommitted, ahead/behind origin per branch, and that nothing was pushed.
 - **Waits.** In a multi-session run, who waits on whom: each session, worktree and subagent with what it waits on (the user, another session, a background job, or nothing). Lead with any that wait on the user. See the roster rule in **supervisor-worker**.
 - **Shown.** For a visual product (game, UI, render, simulated world): the latest screenshots, and on a long run one from each stage so far. A visual report without them is not finished.
 
@@ -32,6 +32,7 @@ Group by stream when several run at once. For a catch-up over a whole chat, use 
 
 - A pasted thread or session id, a `codex://threads/<id>` link, or a mention of the last conversation is yours to resolve. Find that transcript in the locations under Transcripts in `../lmerynda-mode/references/harness.md`: match the id in file names, else grep the session metadata. Stay inside the current project. Never ask the user to recap it, and never answer from an unrelated chat.
 - Before pinging, messaging or resuming another session, find the one that did the work by content, never by title: `node <lmerynda-skills>/tools/find-session.js <commit|branch|feature term...>`, or `search_session_transcripts` in the desktop app. Check `get_session` for its machine and online state; if it is offline, say so and don't send. Name the session you reached and report its reply.
+- When you open or resume a repo, run `git fetch` first and compare each branch with its upstream. Check whether origin already has a fix before writing one, and say unasked when local work is ahead of or behind origin.
 - Read the trail first: the thread, `git log`, the worktrees and their branches, plan docs, the decision log. The trail is authoritative. Don't re-derive it or redo finished work.
 - After a reboot, OS update or pause, check what the run needs against what is actually running: servers, dev stacks, containers, watchers, background jobs. Relaunch each dead one yourself from its recorded start command and wait a bounded time for it to answer before going on. A handoff saying something is running is history, not state.
 - Report the resume point (what the prior run finished, what you take over) before continuing.
