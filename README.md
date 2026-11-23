@@ -41,6 +41,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
 - `tools/find-old-root.js`: after a project move, lists files and worktree links that still point at the old location.
 - `tools/port-pstack.js`: re-ports pstack from upstream.
+- `tools/session-inventory.js`: one row per Claude Code or Codex session of the current project (or `--all`): idle hours since the last typed message, its checkout's unmerged and uncommitted work, and whether it is safe to archive. `--test` runs its fixtures.
 - `tools/yes-gate-guard.js`: Claude Code Stop hook that sends a turn back when it ends by asking permission for a reversible step, in its closing message or in the desktop app's wrap_up ask. Wired by hand in `~/.claude/settings.json` (command in the file header), because `install.sh` does not touch settings; `--test` runs its fixtures.
 
 ## Credit

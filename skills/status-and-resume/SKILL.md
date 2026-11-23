@@ -28,6 +28,15 @@ Group by stream when several run at once. For a catch-up over a whole chat, use 
 - Send updates during long runs without waiting to be asked.
 - When the user sets a report cadence, store it as given and drive it with a timer or Monitor condition that fires the report. Never rely on remembering it between turns.
 
+## Cleanup
+
+Before archiving any session, show the inventory: `node <lmerynda-skills>/tools/session-inventory.js` (current project; `--all` only when the user asks for every project).
+
+- Archive only rows marked `archivable` (idle past the threshold, no unmerged or uncommitted work) whose last report leaves no decision pending, plus rows the user names.
+- A session saying nothing is left is finished for the agent, not for the user. Idle time decides.
+- Never archive your own session unless the user asked for it in that session.
+- Report the archived list from the tool's rows: id, project, idle hours.
+
 ## Resuming
 
 - A pasted thread or session id, a `codex://threads/<id>` link, or a mention of the last conversation is yours to resolve. Find that transcript in the locations under Transcripts in `../lmerynda-mode/references/harness.md`: match the id in file names, else grep the session metadata. Stay inside the current project. Never ask the user to recap it, and never answer from an unrelated chat.
