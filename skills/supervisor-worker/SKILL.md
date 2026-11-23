@@ -32,6 +32,7 @@ Every brief names:
 - Keep a roster of every session, worktree and subagent you started (id, branch, state) and show it in each status report, so the user never has to ask what is running.
 - When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
 - Keep a decision log via the **show-me-your-work** skill.
+- Creative or visual work handed to another agent or model gets review rounds. After each pass, put its in-product capture beside the reference, send back a scored gap list against the brief's criteria, and repeat until the gaps close or both sides agree. A first pass is never the deliverable.
 
 ## Where the model belongs
 
