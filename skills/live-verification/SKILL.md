@@ -19,6 +19,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 ## While iterating
 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
+- Iterate on the fastest real surface that exercises the change, such as a browser or headless build before a heavy editor or packaged client. If the only loop is slow, propose or build the faster harness first and give the time per loop for each.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
 - Every change comes back with a capture of it working, without being asked: a screenshot of the changed state, or a recording when the change is motion, timing or a multi-step flow. Record with Claude in Chrome's `gif_creator`, Playwright's `recordVideo`, or `ffmpeg` screen capture (`-f gdigrab` on Windows). Send it to the user (`SendUserFile`, or embed it). When nothing can be captured, show the real run's output and say there is no screenshot. Keep captures out of the repo.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
