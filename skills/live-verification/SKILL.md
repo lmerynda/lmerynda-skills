@@ -1,6 +1,6 @@
 ---
 name: live-verification
-description: "How to prove a change works on the real thing in lmerynda's projects: drive the app, game, CLI or service yourself, screenshot visual changes, restart what you changed, and keep tests honest. Use before saying anything is done, when reproducing a bug, when writing or changing tests, and whenever a playbook says 'control skill' or 'matching surface'."
+description: "How to prove a change works on the real thing in lmerynda's projects: drive the app, game, CLI or service yourself, screenshot or record every change, restart what you changed, and keep tests honest. Use before saying anything is done, when reproducing a bug, when writing or changing tests, and whenever a playbook says 'control skill' or 'matching surface'."
 ---
 
 # Live verification
@@ -19,7 +19,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 - Prefer a fast live check over the full suite: run only the targeted test files, restart, then check live.
 - Restart the app, dashboard or service yourself after every change. Never ask the user to, and never leave them running stale code. If a restart script refuses because something holds the process, force it and say what the kill may have left behind.
-- Show screenshots of visual changes without being asked. Keep screenshots out of the repo.
+- Every change comes back with a capture of it working, without being asked: a screenshot of the changed state, or a recording when the change is motion, timing or a multi-step flow. Record with Claude in Chrome's `gif_creator`, Playwright's `recordVideo`, or `ffmpeg` screen capture (`-f gdigrab` on Windows). Send it to the user (`SendUserFile`, or embed it). When nothing can be captured, show the real run's output and say there is no screenshot. Keep captures out of the repo.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
 - Run live checks from a separate worktree when other sessions work in the main checkout.
 
@@ -33,4 +33,4 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 ## Report
 
-Say what you drove, on which surface, and what you saw: the command and its output, or the screenshot. "Inconclusive" or the wrong surface is not a pass. Say so.
+Say what you drove, on which surface, and what you saw: the screenshot or recording, or the command and its output when there is nothing to capture. "Inconclusive" or the wrong surface is not a pass. Say so.

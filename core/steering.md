@@ -26,7 +26,8 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 ## Verification
 
-- Done means checked on the real thing: run it through its real entry point (server, CLI, UI) and read the actual output. A mocked unit test is not that check. Show screenshots of visual changes unasked.
+- Done means checked on the real thing: run it through its real entry point (server, CLI, UI) and read the actual output. A mocked unit test is not that check.
+- Every change comes back with a capture of it working, unasked: a screenshot of the changed state, or a short recording (GIF or video) when the change is motion, timing or a multi-step flow. Send it with the report (`SendUserFile`, or embedded). Where nothing can be captured (a rule, a config, a library with no surface), show the real run's output instead and say there is no screenshot. Keep captures out of the repo.
 - After changing code a running app uses, restart it before you report.
 - The user's limit on what to run beats any repo or steering rule. Don't run the excluded step, and don't suggest it later.
 - Tests cover the boundaries: empty, zero and negative, largest, non-ASCII, multi-digit ordering, error exits. No conditionals that skip or weaken assertions; gate slow layers by suite, not by `if`.
