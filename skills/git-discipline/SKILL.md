@@ -1,6 +1,6 @@
 ---
 name: git-discipline
-description: "Commit, merge and push rules for lmerynda's repos. Use whenever you are about to commit, stage, merge a worktree, delete a branch, or push, and when finishing any task that changed files."
+description: "Commit, merge and push rules for lmerynda's repos. Use whenever you are about to commit, stage, merge a worktree, switch, reset or delete a branch, or push, and when finishing any task that changed files."
 ---
 
 # Git discipline
@@ -21,6 +21,7 @@ description: "Commit, merge and push rules for lmerynda's repos. Use whenever yo
 - One worktree per parallel stream or writing subagent. Never two writers in one checkout.
 - When a stream lands: close every process bound to its worktree (Unity or other Editors, dev servers, game builds), merge its branch into main, remove the worktree, delete the branch. An Editor left open on a worktree holds its files and steals the foreground from sessions that drive the desktop. The end state the user wants is main only with a clean tree.
 - On Windows, delete any `node_modules` junction inside the worktree first (`cmd //c rmdir <path>\node_modules`, then confirm it is gone). `git worktree remove --force` follows junctions and empties the target.
+- Before you switch a worktree to another branch, reset it, or retire or delete a branch, compare both sides: `git cherry -v <target> <branch>` lists the commits you would drop (a `-` means the target already has an equivalent patch), and `git log --oneline <branch>..<target>` lists what the target adds. Say in the same message which commits are dropped, which features the target lacks, and whether origin is behind local work.
 - For a full cleanup, follow the Worktree cleanup playbook in **lmerynda-mode**.
 
 ## Push
