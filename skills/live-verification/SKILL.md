@@ -35,4 +35,4 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 
 ## Report
 
-Say what you drove, on which surface, and what you saw: the screenshot or recording, or the command and its output when there is nothing to capture. "Inconclusive" or the wrong surface is not a pass. Say so.
+Say what you drove, on which surface, and what you saw: the screenshot or recording, or the command and its output when there is nothing to capture. "Inconclusive" or the wrong surface is not a pass. Say so. In Claude Code, `tools/capture-guard.js` in lmerynda-skills blocks a done report that has neither a capture nor a no-screenshot reason.
