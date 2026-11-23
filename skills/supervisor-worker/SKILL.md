@@ -8,6 +8,7 @@ description: "Shape of lmerynda's long and parallel runs: a coordinator that dis
 ## Shape
 
 - **Maximize parallelism.** Independent work goes to subagents or sessions in separate worktrees, several at a time. Waiting serially wastes the user's time.
+- **Budget before fan-out.** Before a heavy fan-out, run one pilot unit and record its machine load, tokens per model and wall time. Set concurrency and each role's model to fit the scarcest budget (machine, or a model's usage limit). Keep the most expensive model for first drafts and milestone reviews. After a hard reset or a hit limit, lower the cap before resuming.
 - **Coordinator.** One session triages the queue (done, blocked on a decision, ready), dispatches each ready independent item, merges landed work into local main, and sends the user only decisions that are theirs. It does not write the code itself.
 - **Workers.** Each runs its own full loop: design (plan and plan review), work, test, review, then live verification where the change touches behavior or presentation, repeating until accepted. A brief that only says "implement X" is incomplete.
 - **Long-run supervision.** For a long mechanical run, the worker executes narrowly from prepared instructions and does not narrate. The supervisor observes, removes obstacles, and writes timestamped reports. Workers make no advanced decisions. The supervisor flags when one tries.
