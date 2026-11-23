@@ -31,7 +31,7 @@ cd lmerynda-skills
 ./install.sh
 ```
 
-This writes the steering block into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (other content in those files is kept), copies every skill into `~/.claude/skills/` and `~/.codex/skills/`, and installs the `lmerynda-agent` delegate into `~/.claude/agents/`. Start a new session afterwards.
+This writes the steering block into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (other content in those files is kept), copies every skill into `~/.claude/skills/` and `~/.codex/skills/` (removing ones an earlier install put there that this repo no longer has, per the `.lmerynda-skills` list in each folder; `tools/test-install.sh` checks this), and installs the `lmerynda-agent` delegate into `~/.claude/agents/`. Start a new session afterwards.
 
 The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpocock/skills): install `grill-me`, `grill-with-docs`, `grilling` and `domain-modeling` alongside.
 
