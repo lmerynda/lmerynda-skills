@@ -32,6 +32,7 @@ Every brief names:
 - Keep a roster of every session, worktree and subagent you started (id, branch, state, and what it waits on: the user, another session by id, a background job, or nothing) and show it in each status report, so the user never has to ask what is running.
 - Open every coordinator or worker status with your role and what you wait on. Once work is handed to a worker, say in one line what you still own, or that you are idle and can be closed. A session blocked on the user goes to the top of the next report with the one action the user must take, within one turn of it blocking.
 - When a stream lands, merge it into main, delete its worktree and branch, and archive its session, without being asked. Push nothing.
+- A temporary override of a stored setting or mode is logged with the reason that justifies it. When that reason ends, revert the override and stop any watcher or supervisor started for the old goal, then report both. Never leave the user to undo it.
 - Keep a decision log via the **show-me-your-work** skill.
 - Creative or visual work handed to another agent or model gets review rounds. After each pass, put its in-product capture beside the reference, send back a scored gap list against the brief's criteria, and repeat until the gaps close or both sides agree. A first pass is never the deliverable.
 
