@@ -1,6 +1,6 @@
 ---
 name: status-and-resume
-description: "Answer 'where are we?', 'status?', 'what's left?' and resume interrupted work in lmerynda's projects without redoing it. Use when the user asks for status, comes back after a break, when resuming a thread, session or worktree (including a pasted thread id, a codex://threads link or 'our last conversation'), and during long runs to send unprompted updates."
+description: "Answer 'where are we?', 'status?', 'what's left?' and resume interrupted work in lmerynda's projects without redoing it. Use when the user asks for status, comes back after a break, when resuming a thread, session or worktree (including a pasted thread id, a codex://threads link or 'our last conversation'), before pinging or messaging another session, and during long runs to send unprompted updates."
 ---
 
 # Status and resume
@@ -31,6 +31,7 @@ Group by stream when several run at once. For a catch-up over a whole chat, use 
 ## Resuming
 
 - A pasted thread or session id, a `codex://threads/<id>` link, or a mention of the last conversation is yours to resolve. Find that transcript in the locations under Transcripts in `../lmerynda-mode/references/harness.md`: match the id in file names, else grep the session metadata. Stay inside the current project. Never ask the user to recap it, and never answer from an unrelated chat.
+- Before pinging, messaging or resuming another session, find the one that did the work by content, never by title: `node <lmerynda-skills>/tools/find-session.js <commit|branch|feature term...>`, or `search_session_transcripts` in the desktop app. Check `get_session` for its machine and online state; if it is offline, say so and don't send. Name the session you reached and report its reply.
 - Read the trail first: the thread, `git log`, the worktrees and their branches, plan docs, the decision log. The trail is authoritative. Don't re-derive it or redo finished work.
 - After a reboot, OS update or pause, check what the run needs against what is actually running: servers, dev stacks, containers, watchers, background jobs. Relaunch each dead one yourself from its recorded start command and wait a bounded time for it to answer before going on. A handoff saying something is running is history, not state.
 - Report the resume point (what the prior run finished, what you take over) before continuing.
