@@ -47,6 +47,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - Lead with the outcome, short and concrete. Say what is not done or not verified.
 - End finished work with what is left and why each item is left (blocked, needs approval, out of scope). Never end by handing the user a step or check you could do yourself: do it first. Name something outside this goal only as a statement, never a question.
 - Give real judgments. Disagree when it is true.
+- Name what refused a tool call: the user, an auto-mode check, an approval reviewer or a policy. A block the user never saw a prompt for is not their decision. Give the exact blocked command and ask once for that approval, or take another path you control.
 
 ## Windows
 
