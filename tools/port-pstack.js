@@ -3,10 +3,13 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const [src, repo] = process.argv.slice(2);
 
+// Principle skills that core/steering.md already states as rules. Not ported; FIXES below rewrite references to them.
+const DROPPED = new Set(['principle-encode-lessons-in-structure', 'principle-laziness-protocol', 'principle-migrate-callers-then-delete-legacy-apis',
+  'principle-never-block-on-the-human', 'principle-outcome-oriented-execution', 'principle-prove-it-works', 'principle-subtract-before-you-add']);
 const SKILLS = ['architect', 'arena', 'automate-me', 'benchmark-checklist', 'blast-radius', 'bro', 'correct', 'create-verification-skill',
   'figure-it-out', 'how', 'in-your-own-words', 'interrogate', 'ketchup', 'maintain-verification-skill', 'recall', 'reflect',
   'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd',
-  ...fs.readdirSync(src).filter(d => d.startsWith('principle-'))];
+  ...fs.readdirSync(src).filter(d => d.startsWith('principle-') && !DROPPED.has(d))];
 // statechart's test corpus is 376 files that every install would copy twice. Run it from a pstack clone.
 const SKIP = /[\\/]statechart[\\/]scripts[\\/]test[\\/]/;
 // Upstream PRs not merged yet, applied after the port as [patch in tools/patches, skill]. A patch fails loudly once upstream takes it: delete it then.
@@ -122,6 +125,39 @@ const FIXES = {
   'lmerynda-mode/playbooks/perf-issue.md': [['5. Cite the measurement in the PR.', '5. Cite the measurement in the commit message.']],
   'lmerynda-mode/playbooks/hillclimb.md': [['Run **Landing** with the accepted commits stacked in the order they landed.', 'Run **Landing** with the accepted commits in the order they landed.']],
 };
+
+// References to the DROPPED principle skills, rewritten to plain text or to the live-verification skill.
+for (const [file, from, to] of [
+  ["architect/references/runner-prompt.md", "per the **encode-lessons-in-structure** principle skill", "per the **type-system-discipline** principle skill"],
+  ["architect/references/runner-prompt.md", "per the **laziness-protocol** and **minimize-reader-load** principle skills", "per the **minimize-reader-load** principle skill"],
+  ["architect/SKILL.md", "Planned and scoped breakage during fill-in is fine, per the **outcome-oriented-execution** principle skill.", "Planned and scoped breakage during fill-in is fine."],
+  ["architect/SKILL.md", "3. Subtract before adding, per the **subtract-before-you-add** principle skill. The", "3. Subtract before adding. The"],
+  ["arena/SKILL.md", "per the **prove-it-works** principle skill", "per the **live-verification** skill"],
+  ["arena/SKILL.md", "prefer the cleaner boundary or smaller API, per the Laziness Protocol.", "prefer the cleaner boundary or smaller API."],
+  ["figure-it-out/SKILL.md", "as a falsifiable predicate (the **prove-it-works** principle skill).", "as a falsifiable predicate, checked on the real thing (the **live-verification** skill)."],
+  ["figure-it-out/SKILL.md", "Reversible work proceeds (the **never-block-on-the-human** principle skill), but", "Reversible work proceeds without asking, but"],
+  ["figure-it-out/SKILL.md", " is over-engineering (the **laziness-protocol** principle skill).", " is over-engineering."],
+  ["figure-it-out/SKILL.md", " a check, or a script (the **encode-lessons-in-structure** principle skill).", " a check, or a script."],
+  ["lmerynda-mode/playbooks/authoring-a-skill.md", "Point at structural sources (types, READMEs, config) per the **encode-lessons-in-structure** principle skill.", "Point at structural sources (types, READMEs, config)."],
+  ["lmerynda-mode/playbooks/hillclimb.md", "never claim a win from code inspection (the **prove-it-works** principle skill).", "never claim a win from code inspection."],
+  ["lmerynda-mode/playbooks/hillclimb.md", "keep a simplification that holds the number (the **laziness-protocol** principle skill).", "keep a simplification that holds the number."],
+  ["lmerynda-mode/playbooks/refactoring.md", " before introducing the new shape (**principle-subtract-before-you-add**).", " before introducing the new shape."],
+  ["lmerynda-mode/playbooks/refactoring.md", "reaches the target shape ships (**principle-laziness-protocol**).", "reaches the target shape ships."],
+  ["lmerynda-mode/playbooks/refactoring.md", "delete the old API in the same wave (**principle-migrate-callers-then-delete-legacy-apis**).", "delete the old API in the same wave."],
+  ["lmerynda-mode/playbooks/refactoring.md", "not \"it compiles\" (**principle-prove-it-works**).", "not \"it compiles\"."],
+  ["lmerynda-mode/playbooks/session-pickup.md", "(the **principle-prove-it-works** skill)", "(the **live-verification** skill)"],
+  ["lmerynda-mode/playbooks/feature.md", "and Laziness Protocol does not override it", "and \"remove before adding\" does not override it"],
+  ["lmerynda-mode/playbooks/prototype.md", "The one playbook where the Laziness Protocol's \"smallest change\" and the verification bar invert.", "The one playbook where \"smallest change\" and the verification bar invert."],
+  ["principle-attack-the-premise/SKILL.md", "**Remove the condition instead of compensating for it**, per the [Laziness Protocol](../principle-laziness-protocol/SKILL.md).", "**Remove the condition instead of compensating for it.**"],
+  ["principle-build-the-lever/SKILL.md", "Per the [Laziness Protocol](../principle-laziness-protocol/SKILL.md), build the smallest", "Build the smallest"],
+  ["principle-build-the-lever/SKILL.md", "Distinct from [Encode Lessons in Structure](../principle-encode-lessons-in-structure/SKILL.md), which makes a recurring instruction a durable guardrail.", "Distinct from the steering's structural-guard rule, which turns a recurring correction into a durable guardrail."],
+  ["principle-build-the-lever/SKILL.md", "see [Prove It Works](../principle-prove-it-works/SKILL.md).", "see the **live-verification** skill."],
+  ["principle-explain-the-number/SKILL.md", "Distinct from [Prove It Works](../principle-prove-it-works/SKILL.md), which", "Distinct from the **live-verification** skill, which"],
+  ["principle-sequence-verifiable-units/SKILL.md", "The sequencing complement to the **prove-it-works** principle skill,", "The sequencing complement to the **live-verification** skill,"],
+  ["principle-type-system-discipline/SKILL.md", " instead of hand-rolling a parallel type. See the **encode-lessons-in-structure** principle skill.", " instead of hand-rolling a parallel type."],
+  ["reflect/SKILL.md", " to Backlog. See the **encode-lessons-in-structure** principle skill.", " to Backlog."],
+  ["show-me-your-work/SKILL.md", " over hand-made one-offs (the **encode-lessons-in-structure** principle skill).", " over hand-made one-offs."],
+]) (FIXES[file] ||= []).push([from, to]);
 
 const leftovers = [];
 function port(file, dest, skill, inPlaybook) {
