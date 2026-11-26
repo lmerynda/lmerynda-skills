@@ -44,6 +44,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 - `tools/session-inventory.js`: one row per Claude Code or Codex session of the current project (or `--all`): idle hours since the last typed message, its checkout's unmerged and uncommitted work, and whether it is safe to archive. `--test` runs its fixtures.
 - `tools/yes-gate-guard.js`: Claude Code Stop hook that sends a turn back when it ends by asking permission for a reversible step, in its closing message or in the desktop app's wrap_up ask. Wired by hand in `~/.claude/settings.json` (command in the file header), because `install.sh` does not touch settings; `--test` runs its fixtures.
 - `tools/capture-guard.js`: Claude Code Stop hook that sends a turn back when it changed files and reports the work done with no screenshot, recording or stated reason for none. Wired by hand like `yes-gate-guard.js`; `--test` runs its fixtures, `--judge <transcript>` dry-runs it.
+- `tools/commit-guard.js`: Claude Code PreToolUse hook on Bash that denies a `git commit` staging images, video, audio, archives or files over 5 MB, unless the path is listed in the repo's `.commit-allow`. Wired by hand in `~/.claude/settings.json` (command in the file header); `--test` runs its fixtures.
 
 ## Credit
 
