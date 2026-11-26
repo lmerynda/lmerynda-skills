@@ -14,21 +14,17 @@ The user's named model and reasoning level for a role always win over this table
 
 | role line | Claude Code | Codex |
 |---|---|---|
-| `feature, refactoring` | `sonnet` | `inherit-parent`, medium effort |
+| `feature` | `sonnet` | `inherit-parent`, medium effort |
+| `refactoring` | `sonnet` | `inherit-parent`, medium effort |
 | `bug-fix` | `sonnet` | `inherit-parent`, high effort |
 | `perf-issue` | `sonnet` | `inherit-parent`, high effort |
 | `hillclimb` | `sonnet` | `inherit-parent`, medium effort |
 | `hardest tasks` | `opus` | `inherit-parent`, xhigh effort |
-| `judgment and prose` | `opus` | `inherit-parent`, high effort |
-| `how explorer` | `sonnet` | `inherit-parent`, medium effort |
-| `how explainer` | `opus` | `inherit-parent`, high effort |
 | `swarm workers` | `sonnet` | `inherit-parent`, medium effort |
 | `arena runners` | `opus`, `codex` | `inherit-parent` at high and xhigh effort |
 | `arena cross-judge pool` | `codex`, `opus` | `inherit-parent`, xhigh effort |
-| `architect runners` | `opus`, `codex` | `inherit-parent` at high and xhigh effort |
 | `interrogate reviewers` | `opus`, `codex`, `sonnet` | `inherit-parent` at high and xhigh effort |
 | `reflect tooling` | `sonnet` | `inherit-parent`, medium effort |
 | `reflect judgment, divergent, synthesizer` | `opus` | `inherit-parent`, high effort |
-| `transcript mining` | `haiku` | `inherit-parent`, low effort |
 
 Cross-family seats matter most for judges and adversaries, because a judge from the author's family shares its blind spots. Codex has no Claude seat available, so a Codex parent varies the reasoning effort instead and says the panel was single-family.

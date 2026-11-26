@@ -16,9 +16,9 @@ Work in a scratch folder outside the repo. Write a TLA+ spec and its config. The
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript.
+`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
 
-The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash.
+The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash, and pass `--out` a folder that does not exist yet: an existing empty one fails with EPERM.
 
 ## Write the spec
 

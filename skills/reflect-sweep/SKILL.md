@@ -39,8 +39,8 @@ Split the batch into slices of about 150 prompts. For each slice, spawn two revi
 
 | Lens | Role line in `../lmerynda-mode/references/model-roles.md` | Template |
 |---|---|---|
-| Judgment | `reflect judgment, divergent, synthesizer` | `../reflect/references/judgment-reviewer.md` |
-| Tooling | `reflect tooling` | `../reflect/references/tooling-reviewer.md` |
+| Judgment | `reflect judgment, divergent, synthesizer` | `references/judgment-reviewer.md` |
+| Tooling | `reflect tooling` | `references/tooling-reviewer.md` |
 
 Prepend this to each template, and pass the slice path where the template asks for a transcript:
 
@@ -48,7 +48,7 @@ Prepend this to each template, and pass the slice path where the template asks f
 
 ## 4. Synthesize
 
-One synthesizer subagent on the `reflect judgment, divergent, synthesizer` role, with `../reflect/references/synthesizer.md` and every reviewer's output inlined, plus the open branches, rejected findings and these overrides:
+One synthesizer subagent on the `reflect judgment, divergent, synthesizer` role, with `references/synthesizer.md` and every reviewer's output inlined, plus the open branches, rejected findings and these overrides:
 
 > Replace the Skill-was-used criterion with these rules.
 > - Evidence: accept a global finding only when 2 or more distinct sessions show it. One session is enough when an agent broke a hard rule: pushed, deployed or published without being asked, amended or rewrote history, committed secrets, or deleted data outside git.

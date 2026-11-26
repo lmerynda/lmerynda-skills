@@ -15,6 +15,7 @@ Harness specifics (subagents, loops, transcripts, skill paths) are in `reference
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 
 - Your first message on a task → say, in your own words, the user's goal, the problem, and the smallest change you expect to meet it (the **in-your-own-words** skill). Don't wait for confirmation. Restate the goal in each delegate's brief.
+- The user describes something in a field whose words they lack, or the description could name several problems → offer `/reframe` (typed-only) to learn the expert terms first.
 - A new product, feature direction or system → grill first: **grill-with-docs** in a repo, **grill-me** outside one, the **grilling** skill directly if neither is installed. Facts are yours to look up, decisions are the user's. Settled terms go in the project's `GLOSSARY.md`. Once the user confirms a shared understanding, run without stopping. Skip grilling for an agreed plan, bug fixes, cleanup and taste work (show variants side by side instead).
 - Nontrivial change, architecture decision, or "are we sure?" → the **how** skill.
 - About to ask "which approach" or "what should this do" → classify it first. If running something could answer it (behavior, timing, layout, output, perf), it is not the user's question. Sketch it via the Prototype playbook and let the result decide. Ask only for product, taste or irreversible calls.

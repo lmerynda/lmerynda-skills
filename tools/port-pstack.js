@@ -1,6 +1,6 @@
 // Port selected pstack skills and playbooks into lmerynda-skills, swapping Cursor specifics for Claude Code and Codex.
 // usage: node tools/port-pstack.js <pstack/skills dir> <lmerynda-skills repo>
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path');
 const [src, repo] = process.argv.slice(2);
 
 // Principle skills that core/steering.md already states as rules. Not ported; FIXES below rewrite references to them.
@@ -8,16 +8,12 @@ const DROPPED = new Set(['principle-encode-lessons-in-structure', 'principle-laz
   'principle-never-block-on-the-human', 'principle-outcome-oriented-execution', 'principle-prove-it-works', 'principle-subtract-before-you-add']);
 const SKILLS = ['architect', 'arena', 'automate-me', 'benchmark-checklist', 'blast-radius', 'bro', 'correct', 'create-verification-skill',
   'figure-it-out', 'how', 'in-your-own-words', 'interrogate', 'ketchup', 'maintain-verification-skill', 'recall', 'reflect',
-  'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd',
+  'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd', 'reframe',
   ...fs.readdirSync(src).filter(d => d.startsWith('principle-') && !DROPPED.has(d))];
 // statechart's test corpus is 376 files that every install would copy twice. Run it from a pstack clone.
 const SKIP = /[\\/]statechart[\\/]scripts[\\/]test[\\/]/;
-// Upstream PRs not merged yet, applied after the port as [patch in tools/patches, skill]. A patch fails loudly once upstream takes it: delete it then.
-const PATCHES = [['statechart-windows.patch', 'statechart']];
 const PLAYBOOKS = ['authoring-a-skill', 'autonomous-run', 'bug-fix', 'eval', 'feature', 'hillclimb', 'investigation', 'pause-safely',
   'perf-issue', 'prototype', 'refactoring', 'runtime-forensics', 'session-pickup', 'trace-forensics'];
-// Skills whose second model seat is a different family (pstack's grok seat). Elsewhere grok is the fast code model.
-const CROSS_FAMILY = new Set(['arena', 'architect']);
 
 function rules(skill, inPlaybook) {
   const ref = inPlaybook ? 'references' : '../lmerynda-mode/references';
@@ -26,12 +22,10 @@ function rules(skill, inPlaybook) {
     [/the `([^`]+)` line in (?:the )?`?(?:~\/\.cursor\/rules\/)?pstack-models\.mdc`?(?: rule)?/g, `the \`$1\` line in ${roles}`],
     [/If the rule or (?:that|the) line is missing/g, 'If that line is missing'],
     [/,? or to the default if the rule or the line is missing/g, ', or to the default if the line is missing'],
-    [/ Families go by prefix:.*?(?=\. [A-Z])\./g, ` Families are Claude (\`opus\`, \`sonnet\`, \`haiku\`) and Codex (\`codex\`), per ${roles}.`],
-    [/ A refused `composer-\*` entry runs on `grok-4\.7-xhigh-fast`\./g, ''],
-    [/`claude-opus-5-5-xhigh`/g, '`opus`'],
-    [/`grok-4\.7-xhigh-fast`/g, CROSS_FAMILY.has(skill) ? '`codex`' : '`sonnet`'],
-    [/your configured ([a-z-]+(?:, [a-z-]+)?) model \(default `sonnet`\)/g, `the \`$1\` model in ${roles}`],
-    [/Every spawn is a Task subagent/g, 'Every spawn is a subagent'],
+    [/ Families go by prefix.*?before the first hyphen\./g, ` Families are Claude (\`opus\`, \`sonnet\`, \`haiku\`) and Codex (\`codex\`), per ${roles}.`],
+    [/If that line is missing, use `claude-opus-5-5-[a-z]+-fast`/g, 'If that line is missing, use `sonnet`'],
+    [/your configured ([a-z-]+(?:, [a-z-]+)?) model \(default `[^`]+`\)/g, `the \`$1\` model in ${roles}`],
+    [/(Every spawn is a|one) Task subagent/g, '$1 subagent'],
     [/`subagent_type: generalPurpose`/g, '`subagent_type: general-purpose`'],
     [/`subagent_type`: `generalPurpose`/g, '`subagent_type`: `general-purpose`'],
     [/`generalPurpose`/g, '`general-purpose`'],
@@ -68,7 +62,12 @@ function rules(skill, inPlaybook) {
 // Exact edits for lines the generic rules can't express: dropped skills (why, unslop), the PR flow, cloud agents.
 const GIT_HISTORY = 'the history (`git log -S`, `git blame`, linked issues and plan docs)';
 const FIXES = {
-  'architect/SKILL.md': [['also run the **why** skill on the existing shape', `also read ${GIT_HISTORY} of the existing shape`]],
+  'arena/SKILL.md': [
+    [', by default `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.', ', by default `opus` and `codex`.'],
+    [', by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`.', ', by default `codex` and `opus`.'],
+    ["The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor.",
+      "The judge is never from the parent's family, so use the first entry from another family."],
+  ],
   'automate-me/SKILL.md': [
     ['via skill-creator + unslop,', 'via skill-creator,'],
     ['This skill orchestrates three others: an inline mining pass (see step 1), **skill-creator** (authoring), and the **unslop** skill (prose discipline).',
@@ -79,30 +78,37 @@ const FIXES = {
     ['Apply the **unslop** skill and `skill-creator`\'s writing guidelines to every line.', "Apply `skill-creator`'s writing guidelines to every line."],
     ['Work in a worktree off main. Commit and open a PR. Don\'t push to main directly.', 'Work in the lmerynda-skills repo. Commit locally and push only when the user says push.'],
   ],
-  'benchmark-checklist/SKILL.md': [['Keep a PR body to one primary number, per the **Opening a PR** playbook.', 'Keep a commit message or report to one primary number.']],
+  'benchmark-checklist/SKILL.md': [
+    ["a PR's before and after", "a change's before and after"],
+    ['Keep a PR body to one primary number. Put the runs, range, and limiter evidence in a linked artifact or notes file.',
+      'Keep a commit message or report to one primary number. Put the runs, range, and limiter evidence in a notes file.'],
+  ],
   'blast-radius/SKILL.md': [
     ["Companion to `how` and `why`. `how` tells you what the code does. `why` tells you why it's shaped that way.", "Companion to `how`, which tells you what the code does."],
-    ['Use `why` step 2 to pull the PR and commits.', 'Pull the commits and any linked issue with `git log` and `gh`.'],
+    ['Pull the PR and its commits.', 'Pull its commits and any linked issue with `git log` and `gh`.'],
     ['Write it through `unslop`, cite real code,', 'Write it plainly, cite real code,'],
   ],
   'figure-it-out/SKILL.md': [['so the reviewer can read it in the PR.', 'so the reviewer can read it next to the commits.']],
+  'how/SKILL.md': [[' Use why for motivation."', ' For motivation, read the git history."']],
   'recall/SKILL.md': [
-    ['That second record is what the **why** skill searches, across source control, the issue tracker, chat and issue channels, long-form docs, and error tracking.',
+    ['That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking.',
       'That second record lives in source control, the issue tracker, plan docs, and whatever chat or error tracking the project has.'],
     ['Transcripts live at `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`, where `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (so `/Users/you/proj` becomes `Users-you-proj`). Every line is one chat message.',
       'Transcript locations for Claude Code and Codex are in `../lmerynda-mode/references/harness.md`. Every line is one event.'],
-    ["Hand it to the **why** skill's source investigators, but steer their question from \"why was this built this way\" to \"what's the current state, what's been tried and didn't hold, and what are users still reporting\". Reuse its per-source playbooks, run the investigators in parallel with the chat-history mining, and inherit its posture: one investigator per source, null results are findings, skip an unavailable MCP and say so.",
-      "Spawn one investigator per source (`git log` and reverts, `gh` issues, plan docs, any connected tracker), asking \"what's the current state, what's been tried and didn't hold, and what are users still reporting\". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable source and say so."],
+    ['Spawn one investigator subagent per source, in agent mode because readonly strips MCP access, and ask each',
+      'Spawn one investigator subagent per source (`git log` and reverts, `gh` issues, plan docs, any connected tracker), and ask each'],
+    ['Skip an unavailable MCP and say so.', 'Skip an unavailable source and say so.'],
     ['Write the brief through the **unslop** skill, cite chat findings', 'Write the brief plainly, cite chat findings'],
   ],
+  'principle-type-system-discipline/SKILL.md': [['\n\nFor TypeScript syntax, see the **typescript-best-practices** skill.', '']],
+  'lmerynda-mode/playbooks/eval.md': [[' runs on `claude-opus-5-5-medium-fast`.', ' runs on `haiku`.']],
   'reflect/SKILL.md': [
-    ['name a role line in the `pstack-models.mdc` rule and a default.', 'name a role line in `../lmerynda-mode/references/model-roles.md` and a default.'],
     ['Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.claude/skills/<skill>/` or `~/.claude/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. Never open a PR or push.',
       'Never edit the installed copies under `~/.claude/skills/` or `~/.codex/skills/`. Edit the skill in the lmerynda-skills repo (or the project repo for a project skill), then reinstall with `install.sh`. Never push.'],
   ],
   'show-me-your-work/SKILL.md': [[' (the **unslop** skill applies to log text too)', '']],
   'statechart/SKILL.md': [['The first run installs TLC and Java with mise and needs the network.',
-    'The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash.']],
+    'The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash, and pass `--out` a folder that does not exist yet: an existing empty one fails with EPERM.']],
   'statechart/scripts/package.json': [
     ['"@cursor-skill/statechart"', '"statechart"'],
     [',\n  "scripts": {\n    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"\n  },\n  "devDependencies": {\n    "fast-check": "4.5.3"\n  }', ''],
@@ -128,10 +134,6 @@ const FIXES = {
 
 // References to the DROPPED principle skills, rewritten to plain text or to the live-verification skill.
 for (const [file, from, to] of [
-  ["architect/references/runner-prompt.md", "per the **encode-lessons-in-structure** principle skill", "per the **type-system-discipline** principle skill"],
-  ["architect/references/runner-prompt.md", "per the **laziness-protocol** and **minimize-reader-load** principle skills", "per the **minimize-reader-load** principle skill"],
-  ["architect/SKILL.md", "Planned and scoped breakage during fill-in is fine, per the **outcome-oriented-execution** principle skill.", "Planned and scoped breakage during fill-in is fine."],
-  ["architect/SKILL.md", "3. Subtract before adding, per the **subtract-before-you-add** principle skill. The", "3. Subtract before adding. The"],
   ["arena/SKILL.md", "per the **prove-it-works** principle skill", "per the **live-verification** skill"],
   ["arena/SKILL.md", "prefer the cleaner boundary or smaller API, per the Laziness Protocol.", "prefer the cleaner boundary or smaller API."],
   ["figure-it-out/SKILL.md", "as a falsifiable predicate (the **prove-it-works** principle skill).", "as a falsifiable predicate, checked on the real thing (the **live-verification** skill)."],
@@ -148,14 +150,6 @@ for (const [file, from, to] of [
   ["lmerynda-mode/playbooks/session-pickup.md", "(the **principle-prove-it-works** skill)", "(the **live-verification** skill)"],
   ["lmerynda-mode/playbooks/feature.md", "and Laziness Protocol does not override it", "and \"remove before adding\" does not override it"],
   ["lmerynda-mode/playbooks/prototype.md", "The one playbook where the Laziness Protocol's \"smallest change\" and the verification bar invert.", "The one playbook where \"smallest change\" and the verification bar invert."],
-  ["principle-attack-the-premise/SKILL.md", "**Remove the condition instead of compensating for it**, per the [Laziness Protocol](../principle-laziness-protocol/SKILL.md).", "**Remove the condition instead of compensating for it.**"],
-  ["principle-build-the-lever/SKILL.md", "Per the [Laziness Protocol](../principle-laziness-protocol/SKILL.md), build the smallest", "Build the smallest"],
-  ["principle-build-the-lever/SKILL.md", "Distinct from [Encode Lessons in Structure](../principle-encode-lessons-in-structure/SKILL.md), which makes a recurring instruction a durable guardrail.", "Distinct from the steering's structural-guard rule, which turns a recurring correction into a durable guardrail."],
-  ["principle-build-the-lever/SKILL.md", "see [Prove It Works](../principle-prove-it-works/SKILL.md).", "see the **live-verification** skill."],
-  ["principle-explain-the-number/SKILL.md", "Distinct from [Prove It Works](../principle-prove-it-works/SKILL.md), which", "Distinct from the **live-verification** skill, which"],
-  ["principle-sequence-verifiable-units/SKILL.md", "The sequencing complement to the **prove-it-works** principle skill,", "The sequencing complement to the **live-verification** skill,"],
-  ["principle-type-system-discipline/SKILL.md", " instead of hand-rolling a parallel type. See the **encode-lessons-in-structure** principle skill.", " instead of hand-rolling a parallel type."],
-  ["reflect/SKILL.md", " to Backlog. See the **encode-lessons-in-structure** principle skill.", " to Backlog."],
   ["show-me-your-work/SKILL.md", " over hand-made one-offs (the **encode-lessons-in-structure** principle skill).", " over hand-made one-offs."],
 ]) (FIXES[file] ||= []).push([from, to]);
 
@@ -170,7 +164,7 @@ function port(file, dest, skill, inPlaybook) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, t);
   t.split('\n').forEach((l, i) => {
-    if (/cursor|composer|grok|poteto|pstack-models|unslop|\*\*why\*\*|`why`|Opening a PR|technical-writing|environment: "|babysit|\bPR\b/i.test(l))
+    if (/cursor|composer|grok|poteto|pstack-models|unslop|\*\*why\*\*|`why`|Opening a PR|technical-writing|environment: "|babysit|\bPR\b|claude-|gemini|fable|typescript-best|no-comments|\bteach\b|\bwhy for\b/i.test(l))
       leftovers.push(`${path.relative(repo, dest)}:${i + 1}: ${l.slice(0, 160)}`);
   });
 }
@@ -191,8 +185,6 @@ for (const s of SKILLS) {
 }
 for (const p of PLAYBOOKS) port(path.join(src, 'poteto-mode', 'playbooks', p + '.md'), path.join(repo, 'skills', 'lmerynda-mode', 'playbooks', p + '.md'), 'lmerynda-mode', true);
 
-for (const [patch, skill] of PATCHES)
-  execFileSync('git', ['apply', '-p4', `--directory=skills/${skill}`, path.join(__dirname, 'patches', patch)], { cwd: repo, stdio: 'inherit' });
 
 console.log(SKILLS.length, 'skills,', PLAYBOOKS.length, 'playbooks');
 console.log(leftovers.join('\n'));
