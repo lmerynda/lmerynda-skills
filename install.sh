@@ -24,12 +24,25 @@ install_steering() {
 install_steering "$HOME/.claude/CLAUDE.md"
 install_steering "$HOME/.codex/AGENTS.md"
 
+# .lmerynda-skills in each skills folder lists what this repo installed there, so a skill deleted here is removed there too.
 for dest in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+  mkdir -p "$dest"
+  manifest="$dest/.lmerynda-skills"
+  if [ -f "$manifest" ]; then
+    while IFS= read -r name; do
+      if [ -n "$name" ] && [ ! -d "$root/skills/$name" ]; then
+        rm -rf "${dest:?}/$name"
+        echo "removed $dest/$name"
+      fi
+    done < "$manifest"
+  fi
+  : > "$manifest"
   for skill in "$root"/skills/*/; do
     name="$(basename "$skill")"
     rm -rf "${dest:?}/$name"
     mkdir -p "$dest/$name"
     cp -R "$skill". "$dest/$name/"
+    echo "$name" >> "$manifest"
   done
   echo "skills -> $dest ($(ls -d "$root"/skills/*/ | wc -l | tr -d ' '))"
 done
