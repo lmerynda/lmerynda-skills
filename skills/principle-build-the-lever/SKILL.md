@@ -17,6 +17,7 @@ Default to building the lever. Skip it only when the task is trivial, a couple o
 - When you fan work out to subagents, write the lever as a skill they all read: the recipe, the verification contract, and the do-not-touch fences in one artifact. Keep it outside the delegates' write scope so they can't quietly edit the contract.
 - Applying this principle produces a file. If you cited it and there is no codemod, script, generator, or delegate skill in the diff, you didn't apply it.
 - Commit the lever when the work outlives the session.
+- When the project's own tool lacks the command a request needs, the missing command is the lever. Build it instead of saying you cannot and leaving the step to the user. A step the user has done by hand twice is the next command to build.
 
 The bar is triviality, not repetition. A one-off still earns a lever when the lever is what makes the work checkable. Build the smallest script that does or proves the job, never a framework.
 
