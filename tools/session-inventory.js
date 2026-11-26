@@ -87,7 +87,7 @@ function inventory({ claudeRoot, codexRoot, project, all, idleHours = 24, days =
   const rows = [];
   for (const [tool, root] of [['claude', claudeRoot], ['codex', codexRoot]]) {
     for (const file of walk(root)) {
-      if (fs.statSync(file).mtimeMs < now - days * 86400e3) continue;
+      if (fs.statSync(file).mtimeMs <= now - days * 86400e3) continue;
       const { cwd, last } = readSession(tool, file);
       if (!last || !cwd) continue;
       if (want && repoOf(cwd) !== want) continue;
@@ -110,7 +110,12 @@ function selfTest() {
   const now = Date.parse('2026-11-23T12:00:00Z'), ago = h => new Date(now - h * 3600e3).toISOString();
   const cl = path.join(tmp, 'claude'), cx = path.join(tmp, 'codex', '2026', '11', '22');
   fs.mkdirSync(path.join(cl, 'p', 'subagents'), { recursive: true }); fs.mkdirSync(cx, { recursive: true });
-  const put = (f, evs) => fs.writeFileSync(f, evs.map(e => JSON.stringify(e)).join('\n') + '\n');
+  // Each fixture's mtime is its last event, so the --days filter reads fixture time, not today's clock.
+  const put = (f, evs) => {
+    fs.writeFileSync(f, evs.map(e => JSON.stringify(e)).join('\n') + '\n');
+    const last = new Date(Math.max(0, ...evs.map(e => Date.parse(e.timestamp) || 0)) || now);
+    fs.utimesSync(f, last, last);
+  };
   const typed = (cwd, h, content = 'go on') => ({ type: 'user', cwd, timestamp: ago(h), message: { content } });
   put(path.join(cl, 'p', 'idle-clean.jsonl'), [typed(repo, 48), { type: 'user', cwd: repo, isMeta: true, timestamp: ago(1), message: { content: 'meta' } }]);
   put(path.join(cl, 'p', 'idle-ahead.jsonl'), [typed(wt, 100, [{ type: 'text', text: 'build it' }])]);
@@ -137,9 +142,10 @@ function selfTest() {
   expect(inventory({ ...opt, all: true }).find(r => r.id === 'gone').work === 'gone', 'gone checkout marked');
   expect(inventory({ ...opt, idleHours: 0 }).find(r => r.id === 'recent').verdict === 'archivable', 'threshold 0 archives clean recent');
   expect(inventory({ ...opt, days: 0 }).length === 0, 'days 0 lists nothing');
+  expect(String(inventory({ ...opt, days: 1 }).map(r => r.id).sort()) === 'idle-clean,recent,rollout-typed', 'days 1 keeps only sessions touched in the last day');
   fs.rmSync(tmp, { recursive: true, force: true });
   if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
-  console.log('ok: 10 checks');
+  console.log('ok: 11 checks');
 }
 
 const args = process.argv.slice(2);
