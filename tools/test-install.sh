@@ -16,8 +16,19 @@ for dest in "$tmp/home/.claude/skills" "$tmp/home/.codex/skills"; do
   mkdir "$dest/someone-elses-skill"
 done
 [ -d "$tmp/home/.claude/skills/tdd" ] || fail "tdd not installed"
+check() { HOME="$tmp/home" sh "$tmp/repo/install.sh" --check; }
+check > /dev/null || fail "--check reports drift right after install"
 
+echo "// edited" >> "$tmp/repo/skills/how/SKILL.md"
+rm -rf "$tmp/home/.codex/skills/recall"
+echo "- extra rule" >> "$tmp/repo/core/steering.md"
 rm -rf "$tmp/repo/skills/tdd"
+if out=$(check); then fail "--check exits 0 with drift"; fi
+for want in "stale: $tmp/home/.claude/skills/how" "missing: $tmp/home/.codex/skills/recall" "stale steering: $tmp/home/.claude/CLAUDE.md" "left over: $tmp/home/.codex/skills/tdd"; do
+  echo "$out" | grep -qxF "$want" || fail "--check did not report: $want"
+done
+[ -d "$tmp/home/.codex/skills/tdd" ] || fail "--check changed the install"
+
 out=$(HOME="$tmp/home" sh "$tmp/repo/install.sh")
 for dest in "$tmp/home/.claude/skills" "$tmp/home/.codex/skills"; do
   [ ! -e "$dest/tdd" ] || fail "$dest/tdd survived its deletion from the repo"
@@ -26,4 +37,5 @@ for dest in "$tmp/home/.claude/skills" "$tmp/home/.codex/skills"; do
   [ -d "$dest/how" ] || fail "$dest/how missing after reinstall"
 done
 echo "$out" | grep -q "removed .*tdd" || fail "install did not report the removal"
-echo "install: ok ($count skills, deletion removed, foreign skill kept)"
+check > /dev/null || fail "--check reports drift after reinstall"
+echo "install: ok ($count skills, deletion removed, foreign skill kept, --check finds stale, missing, left-over and steering drift)"
