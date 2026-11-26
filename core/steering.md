@@ -36,7 +36,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 ## Design
 
 - No backwards compatibility: when you change a field, key, name or format, update every caller, fixture and stored example in the same commit. No version bumps, optional-with-default fields, fallbacks, aliases or shims.
-- Ask why each process, layer, dependency or special case is needed. Remove before adding.
+- Ask why each process, layer, dependency or special case is needed. Remove before adding. Asked to remove a behavior, remove it with its guards and nothing else; propose any new detection or safeguard separately, after the removal is verified.
 
 ## Corrections
 
