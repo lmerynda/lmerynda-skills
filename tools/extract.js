@@ -19,7 +19,17 @@ const home = os.homedir();
 const SELF = /\[lmerynda-(sweep|digest)\]/;
 // Sessions another agent started (review councils, dispatched workers) open with a role brief, not a user prompt.
 const AGENT_BRIEF = /^(Act as |You are (a|an|the) )/;
-const NOISE = /^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff)/;
+// A session a program started (Claude Agent SDK entrypoint, a Codex originator other than the interactive clients)
+// that holds a single prompt is a one-shot harness run: a bench task, an eval judge, a lesson miner. Nobody typed it.
+// SDK sessions with follow-ups stay, since some UIs on the SDK carry a person's prompts.
+const INTERACTIVE_CODEX = /^(Codex Desktop|codex_cli_rs|codex_vscode)$/;
+function programmatic(tool, events) {
+  if (tool === 'claude') return events.some(o => o.type === 'user' && /^sdk/.test(o.entrypoint || ''));
+  const meta = events.find(o => o.type === 'session_meta');
+  const origin = meta && meta.payload && meta.payload.originator;
+  return !!origin && !INTERACTIVE_CODEX.test(origin);
+}
+const NOISE =/^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff)/;
 
 function walk(d, pred, acc = []) {
   if (!fs.existsSync(d)) return acc;
@@ -30,10 +40,18 @@ function walk(d, pred, acc = []) {
   return acc;
 }
 
+// Decodes line by line: one string for a whole rollout can pass V8's 512 MB string limit.
 function lines(p) {
   let buf = fs.readFileSync(p);
   if (p.endsWith('.zst')) buf = zlib.zstdDecompressSync(buf);
-  return buf.toString('utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const out = [];
+  for (let start = 0; start < buf.length;) {
+    let end = buf.indexOf(10, start);
+    if (end < 0) end = buf.length;
+    if (end > start) try { out.push(JSON.parse(buf.toString('utf8', start, end))); } catch {}
+    start = end + 1;
+  }
+  return out;
 }
 
 function clean(text) {
@@ -42,15 +60,27 @@ function clean(text) {
 }
 
 // Each parser yields { ts, text, prev } for the user's typed prompts, in order.
+// A message the user types while a turn runs is stored as a queued_command attachment, not a user event.
+// One that arrives later as an ordinary user event too is yielded once.
 function* claudeSession(events) {
   let prev = '';
+  const queued = new Set();
   for (const o of events) {
+    const a = o.attachment;
+    if (o.type === 'attachment' && !o.isSidechain && a && a.type === 'queued_command' && a.origin && a.origin.kind === 'human') {
+      const q = typeof a.prompt === 'string' ? a.prompt : Array.isArray(a.prompt) ? a.prompt.filter(b => b.type === 'text').map(b => b.text).join(' ') : '';
+      if (q && !NOISE.test(q.trim())) { queued.add(clean(q)); yield { ts: o.timestamp, text: clean(q), prev, cwd: o.cwd }; }
+      continue;
+    }
     if (o.isSidechain || !o.message) continue;
     const c = o.message.content;
     const texts = typeof c === 'string' ? [c] : Array.isArray(c) ? c.filter(b => b.type === 'text').map(b => b.text) : [];
     if (o.type === 'assistant') { const t = clean(texts.join(' ')); if (t) prev = t; continue; }
     if (o.type !== 'user' || o.isMeta || (o.origin && o.origin.kind !== 'human')) continue;
-    for (const t of texts) if (!NOISE.test(t.trim())) yield { ts: o.timestamp, text: clean(t), prev, cwd: o.cwd };
+    for (const t of texts) {
+      if (NOISE.test(t.trim()) || queued.delete(clean(t))) continue;
+      yield { ts: o.timestamp, text: clean(t), prev, cwd: o.cwd };
+    }
   }
 }
 
@@ -85,7 +115,7 @@ const sources = [
 ];
 
 const rows = [], next = { sessions: { ...state.sessions } };
-let skippedActive = 0, skippedSelf = 0, skippedAgent = 0;
+let skippedActive = 0, skippedSelf = 0, skippedAgent = 0, skippedHarness = 0;
 for (const { tool, f } of sources) {
   const mtime = fs.statSync(f).mtimeMs;
   if (mtime < since) continue;
@@ -96,6 +126,7 @@ for (const { tool, f } of sources) {
   const prompts = [...(tool === 'claude' ? claudeSession(events) : codexSession(events))];
   if (prompts.length && SELF.test(prompts[0].text)) { skippedSelf++; continue; }
   if (prompts.length && AGENT_BRIEF.test(prompts[0].text)) { skippedAgent++; continue; }
+  if (prompts.length === 1 && programmatic(tool, events)) { skippedHarness++; continue; }
   const project = tool === 'codex' ? codexProject(events) : path.basename(String((prompts.find(p => p.cwd) || {}).cwd || path.dirname(f)));
   const fresh = prompts.filter(p => p.text && Date.parse(p.ts) > mark);
   for (const p of fresh) rows.push({ tool, session: id, project, ts: p.ts, prev: p.prev.slice(0, 400), text: p.text.slice(0, 1500) });
@@ -103,10 +134,23 @@ for (const { tool, f } of sources) {
 }
 
 rows.sort((a, b) => a.ts.localeCompare(b.ts));
+// A forked or resumed session replays its parent's prompts. Keep the earliest copy and list the forks on it,
+// so one conversation is not counted as several. Short openers with no prev ("continue") are too common to match on.
+const seen = new Map();
+let dropped = 0;
+const kept = rows.filter(r => {
+  if (!r.prev && r.text.length < 80) return true;
+  const key = JSON.stringify([r.text, r.prev]), first = seen.get(key);
+  if (!first) { seen.set(key, r); return true; }
+  if (first.session === r.session) return true; // the same prompt again in one session is a re-ask, which is signal
+  if (!(first.forks ??= []).includes(r.session)) first.forks.push(r.session);
+  dropped++;
+  return false;
+});
 fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
 fs.writeFileSync(args.out, args.out.endsWith('.tsv')
-  ? rows.map(r => [r.tool, r.ts.slice(0, 10), r.project, r.text.slice(0, 600)].join('\t')).join('\n')
-  : rows.map(r => JSON.stringify(r)).join('\n'));
+  ? kept.map(r => [r.tool, r.ts.slice(0, 10), r.project, r.text.slice(0, 600)].join('\t')).join('\n')
+  : kept.map(r => JSON.stringify(r)).join('\n'));
 if (args.state) fs.writeFileSync(args.out + '.next-state.json', JSON.stringify(next, null, 1));
-const sessions = new Set(rows.map(r => r.session)).size;
-console.log(`${rows.length} prompts from ${sessions} sessions; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started`);
+const sessions = new Set(kept.map(r => r.session)).size;
+console.log(`${kept.length} prompts from ${sessions} sessions; dropped ${dropped} replayed by forks; skipped ${skippedActive} active, ${skippedSelf} sweep/digest runs, ${skippedAgent} agent-started, ${skippedHarness} one-shot harness runs`);
