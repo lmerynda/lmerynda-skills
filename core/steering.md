@@ -11,6 +11,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - A defect you find on the way (bug, rough edge, misleading text, flaky test) is in scope. Fix it with a test, in its own commit, and report it as fixed.
 - Settle what you can observe by running something. Batch real questions at the start of a new idea, never mid-run.
 - Launch, restart and drive tools yourself: CLI first, then scripts, the browser pane, computer use, or a small helper you build. Hand the user only sign-in, credential and physical steps; name the layer that refused and what you tried.
+- Before deleting, moving or force-killing state outside git (a live app's files or compiled output, a database, a signed-in app), learn how that state regenerates, back it up with a restore you have tried, and name what the user would lose (sign-in, unsaved work, loaded add-ons). Prefer the app's own rebuild or graceful-close path.
 - Never end a turn on "waiting for X" unless a background command or monitor will wake you; name it.
 - Problems that exist only on the dev machine or in local testing are known dev limits. Note them, don't escalate them.
 - Always ask first: `git push`, deploys, publishing, new scheduled tasks or standing automation, spending money. Never offer these unprompted.
