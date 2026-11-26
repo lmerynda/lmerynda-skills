@@ -23,7 +23,7 @@ Runs unattended. Never ask the user anything, never push, never touch the main c
 ## 1. Prepare
 
 1. Create `WT` if missing: `git -C REPO worktree add --detach WT main`. Otherwise `git -C WT switch --detach main` and confirm `git -C WT status --porcelain` is empty. If it is not empty, a previous run died mid-edit: `git -C WT reset --hard` and `git -C WT clean -fd`.
-2. Extract the batch: `node REPO/tools/extract.js --out DATA/runs/<date>/batch.jsonl --idle-hours 2 --state DATA/sweep-state.json`, adding `--since 7d` when `sweep-state.json` does not exist yet. Each row is one prompt the user typed, with `prev`, the agent text it answered.
+2. Extract the batch: `node REPO/tools/extract.js --out DATA/runs/<date>/batch.jsonl --idle-hours 2 --state DATA/sweep-state.json`, adding `--since 7d` when `sweep-state.json` does not exist yet. Each row is one prompt the user typed, with `prev`, the agent text it answered. Prompts replayed by forked or resumed sessions appear once, with those sessions in `forks`: they are the same conversation, so count a row and its forks as one session.
 3. Zero prompts: append a row to `DATA/runs/<date>/summary.md` saying so, promote the state (step 6.3) and stop.
 
 ## 2. Load what is already open or decided
