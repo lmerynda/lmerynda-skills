@@ -33,17 +33,14 @@ The Principles section below grounds every trigger. In your reply, name each pri
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each leaf is the **principle-<title>** skill, with the title in kebab case.
+Read the leaf skill in full for any principle you apply. Each leaf is the **principle-<title>** skill, with the title in kebab case. Smallest change, remove before adding, no compatibility shims, proving it on the real thing, not blocking on the user, and turning a repeated correction into a guard are steering rules (`core/steering.md`), not leaves.
 
 **Core**
 
-- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions or layers. Bias to deletion and the smallest change that solves the problem.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
 - **Redesign from First Principles.** Integrating a new requirement. Redesign as if it had been foundational from day one.
 - **Attack the Premise.** Two fixes sharing one premise failed the same gate. Test the premise before another fix.
-- **Subtract Before You Add.** Remove dead weight first, then build on the simpler base.
 - **Minimize Reader Load.** Code that's hard to trace. Collapse one-caller wrappers, shrink mutable scope.
-- **Outcome-Oriented Execution.** Planned rewrites with phase boundaries. Converge on the target, no throwaway compatibility states.
 - **Experience First.** Product, UX or scope tradeoffs. Choose user delight over implementation convenience.
 - **Exhaust the Design Space.** A novel interaction or architecture with no precedent. Build 2-3 prototypes and compare.
 - **Build the Lever.** Any non-trivial work. Build the tool that does or proves it.
@@ -54,12 +51,10 @@ Read the leaf skill in full for any principle you apply. Each leaf is the **prin
 - **Boundary Discipline.** Validation, error handling, adapters. Guards at system boundaries, trust internal types.
 - **Type System Discipline.** Make illegal states unrepresentable, parse external data at boundaries.
 - **Make Operations Idempotent.** Commands and loops that run amid crashes and retries converge to the same end state.
-- **Migrate Callers Then Delete Legacy APIs.** Migrate and delete in one wave. This is a property of every project here: no backwards compatibility.
 - **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch or key. Eliminate the sharing first. One worktree per stream.
 
 **Verification**
 
-- **Prove It Works.** Before declaring done, verify against the real artifact, not a proxy.
 - **Fix Root Causes.** Trace each symptom to where the system first went wrong and fix it there.
 - **Sequence Work into Verifiable Units.** Small units that each end in a check, verified before the next.
 - **Test Behavior, Not Implementation.** Assert what users of the code observe.
@@ -68,11 +63,6 @@ Read the leaf skill in full for any principle you apply. Each leaf is the **prin
 **Delegation**
 
 - **Guard the Context Window.** Route bulk to subagents, keep summaries in the main thread.
-- **Never Block on the Human.** Reversible work proceeds. Present the result and let the user correct after.
-
-**Meta**
-
-- **Encode Lessons in Structure.** A rule written twice becomes a lint, check, hook or script.
 
 ## Autonomy
 

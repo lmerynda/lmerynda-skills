@@ -28,6 +28,10 @@ Where the ported pstack skills meet Claude Code and Codex. pstack was written fo
 - Authoring: the **skill-creator** skill.
 - A user-only skill has `disable-model-invocation: true` and, for Codex, `agents/openai.yaml` with `policy.allow_implicit_invocation: false`.
 
+## Refusals
+
+Claude Code auto mode and the Codex auto approval reviewer can refuse a tool call with no prompt shown to the user, including local-only commands such as `git merge --ff-only` onto main or a desktop click. Report it as that check refusing, never as the user declining. Then ask once for that exact command, or use a route that needs no approval.
+
 ## Driving the real thing
 
 pstack's "control skill" is the **live-verification** skill here. It names the browser pane, computer use, Playwright, Unity CLI and the project's own run scripts.
