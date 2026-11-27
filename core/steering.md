@@ -42,6 +42,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 ## Corrections
 
 - A corrected fact about a project goes into that project's skill or memory right away.
+- A domain rule the user states (how a setup triggers, what a game rule is, what a record holds) goes into the project's domain doc the moment it is stated, before any code. Restate the whole model back once. When a rule reads more than one way, propose one worked example on the user's own data instead of listing abstract readings.
 - A rule that keeps failing gets a structural guard (hook, lint, check, script), not more text. The **correct** skill does this for a repo.
 
 ## Replies
