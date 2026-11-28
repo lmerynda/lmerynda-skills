@@ -17,10 +17,11 @@ for (const s of skills) {
   if (!fm) { problems.push(`${s}: no frontmatter`); continue; }
   if ((fm[1].match(/^name: (.+)$/m) || [])[1] !== s) problems.push(`${s}: name does not match folder`);
   if (!/^description: \S/m.test(fm[1])) problems.push(`${s}: no description`);
-  const userOnly = /^disable-model-invocation: true$/m.test(fm[1]);
+  // Every skill here guides the agent, so the agent must be able to load it when its description matches.
+  if (/^disable-model-invocation:/m.test(fm[1])) problems.push(`${s}: disable-model-invocation hides it from the agent; delete the line`);
   const yaml = path.join(dir, 'agents', 'openai.yaml');
-  if (userOnly && !(fs.existsSync(yaml) && /allow_implicit_invocation: false/.test(fs.readFileSync(yaml, 'utf8'))))
-    problems.push(`${s}: user-only but agents/openai.yaml does not block implicit invocation`);
+  if (fs.existsSync(yaml) && /allow_implicit_invocation/.test(fs.readFileSync(yaml, 'utf8')))
+    problems.push(`${s}: agents/openai.yaml sets allow_implicit_invocation, which hides it from Codex; delete the policy`);
 
   for (const f of walk(dir).filter(f => f.endsWith('.md'))) {
     const t = fs.readFileSync(f, 'utf8'), rel = path.relative(root, f);

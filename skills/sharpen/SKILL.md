@@ -1,7 +1,6 @@
 ---
 name: sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
-disable-model-invocation: true
+description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen, or when a task as written would get a shallow answer."
 ---
 
 I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:

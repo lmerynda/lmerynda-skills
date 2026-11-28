@@ -1,7 +1,6 @@
 ---
 name: lmerynda-mode
-description: lmerynda's working style for deliberate, heavy runs. Routes the task to a playbook, loads the principle and workflow skills it needs, and runs long and parallel with live verification, commit per feature and push only on request. Use for /lmerynda-mode, $lmerynda-mode, "lmerynda mode", or "work in my style".
-disable-model-invocation: true
+description: lmerynda's working style for deliberate, heavy runs. Routes the task to a playbook, loads the principle and workflow skills it needs, and runs long and parallel with live verification, commit per feature and push only on request. Use for /lmerynda-mode, $lmerynda-mode, "lmerynda mode", "work in my style", or any deliberate, heavy run: a large feature, a migration, a deep investigation or a long unattended run.
 ---
 
 # lmerynda mode

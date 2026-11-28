@@ -28,7 +28,7 @@ Where the ported pstack skills meet Claude Code and Codex. pstack was written fo
 - Installed copies: `~/.claude/skills/<name>/` and `~/.codex/skills/<name>/`. Both come from `F:\projects\lmerynda-skills` through `install.sh`. Edit the repo, never the installed copy.
 - Project skills: `.claude/skills/<name>/` in the repo.
 - Authoring: the **skill-creator** skill.
-- A user-only skill has `disable-model-invocation: true` and, for Codex, `agents/openai.yaml` with `policy.allow_implicit_invocation: false`.
+- Every skill is loadable by the agent: no `disable-model-invocation`, and no `policy.allow_implicit_invocation: false` in a Codex `agents/openai.yaml`. The description says when to load it, by situation as well as by slash name. `tools/check-skills.js` fails on either flag.
 
 ## Refusals
 

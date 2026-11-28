@@ -153,6 +153,18 @@ for (const [file, from, to] of [
   ["show-me-your-work/SKILL.md", " over hand-made one-offs (the **encode-lessons-in-structure** principle skill).", " over hand-made one-offs."],
 ]) (FIXES[file] ||= []).push([from, to]);
 
+// Descriptions that named only a slash command, extended with the situation, so the agent loads them unasked.
+for (const [file, from, to] of [
+  ["bro/SKILL.md","description: Restate the last message in plain human language, with no jargon.","description: \"Restate the last message in plain human language, with no jargon. Use for /bro, 'bro', 'in plain words', or when the user says they don't follow.\""],
+  ["correct/SKILL.md","Repeat this each time the operator corrects you. Use for /correct.\"","Repeat this each time the operator corrects you. Use for /correct, or when the user corrects the same mistake a second time in one repo.\""],
+  ["in-your-own-words/SKILL.md","Use for /in-your-own-words.\"","Use for /in-your-own-words, or before a large or ambiguous task where a wrong read of the goal would waste the run.\""],
+  ["ketchup/SKILL.md","Use for /ketchup.\"","Use for /ketchup, or when the user comes back to a chat after a long stretch of autonomous work.\""],
+  ["reframe/SKILL.md","Use for /reframe.\"","Use for /reframe, or when the user describes what they are building in home-made words and the field has established ones.\""],
+  ["sharpen/SKILL.md","Use for /sharpen.\"","Use for /sharpen, or when a task as written would get a shallow answer.\""],
+  ["reflect/SKILL.md","description: Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. Use when the user says reflect.","description: Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. Use when the user says reflect, or when corrections in this session should change an existing skill."],
+  ["maintain-verification-skill/SKILL.md","Use for /maintain-verification-skill or \\\"audit the verify skill\\\".\"","Use for /maintain-verification-skill, \\\"audit the verify skill\\\", or when a project's verification skill no longer matches its features.\""],
+]) (FIXES[file] ||= []).push([from, to]);
+
 const leftovers = [];
 function port(file, dest, skill, inPlaybook) {
   let t = fs.readFileSync(file, 'utf8');
@@ -177,11 +189,9 @@ for (const s of SKILLS) {
   const out = path.join(repo, 'skills', s);
   fs.rmSync(out, { recursive: true, force: true });
   for (const f of walk(path.join(src, s)).filter(f => !SKIP.test(f))) port(f, path.join(out, path.relative(path.join(src, s), f)), s, false);
-  const skillMd = fs.readFileSync(path.join(out, 'SKILL.md'), 'utf8');
-  if (/^disable-model-invocation: true/m.test(skillMd)) {
-    fs.mkdirSync(path.join(out, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(out, 'agents', 'openai.yaml'), 'policy:\n  allow_implicit_invocation: false\n');
-  }
+  // pstack marks most skills user-only. Here every skill is loadable by the agent, so drop the flag.
+  const skillMd = path.join(out, 'SKILL.md');
+  fs.writeFileSync(skillMd, fs.readFileSync(skillMd, 'utf8').replace(/^disable-model-invocation: true\n/m, ''));
 }
 for (const p of PLAYBOOKS) port(path.join(src, 'poteto-mode', 'playbooks', p + '.md'), path.join(repo, 'skills', 'lmerynda-mode', 'playbooks', p + '.md'), 'lmerynda-mode', true);
 

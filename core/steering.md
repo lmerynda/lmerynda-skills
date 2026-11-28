@@ -63,5 +63,5 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 ## Skills
 
-- Auto-loading skills: **git-discipline**, **live-verification**, **status-and-resume**, **supervisor-worker**. Everything else loads only by name (`/name`, `$name` in Codex) or through `/lmerynda-mode`.
+- Every installed skill is there to guide the work. Load one whenever its description matches the situation, without waiting to be named: the principle skills when their situation comes up, **lmerynda-mode** for heavy runs. `/name` (`$name` in Codex) still loads one by hand.
 - Edit skills in `F:\projects\lmerynda-skills` and reinstall, never the installed copies.

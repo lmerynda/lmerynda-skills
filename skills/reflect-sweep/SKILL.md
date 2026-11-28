@@ -1,7 +1,6 @@
 ---
 name: reflect-sweep
 description: "Nightly feedback sweep: mine finished Claude Code and Codex conversations for repeated corrections and friction, and land each proven improvement on its own local reflect/* branch in lmerynda-skills for weekly review. Use for /reflect-sweep or a scheduled run marked [lmerynda-sweep]."
-disable-model-invocation: true
 ---
 
 # Reflect sweep

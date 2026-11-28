@@ -1,7 +1,6 @@
 ---
 name: reflect-digest
 description: "Weekly review of the reflect sweep's proposals: list each open reflect/* branch in lmerynda-skills with why, evidence and diffstat, then merge, drop or keep them as the user says. Use for /reflect-digest, a scheduled run marked [lmerynda-digest], or a reply like 'merge 1, 3, drop 2' to a digest."
-disable-model-invocation: true
 ---
 
 # Reflect digest
