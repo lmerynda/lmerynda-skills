@@ -21,6 +21,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 - Commit each finished feature or fix as soon as its targeted checks pass: code, tests and docs together. Planning and docs-only work too. Never wait to be asked, and never hold a commit for a long suite.
 - Stage only this task's files. Leave other sessions' work alone. Never commit credentials, transcripts, caches, generated images or large artifacts; commit the spec or minimal fixture instead.
+- A repo holds source only. Never commit private details (machine paths, hostnames and network addresses, personal names or emails) or deployment (data folders, start scripts, serve addresses): keep those in a deployment folder outside the repo, and make the code take them from the environment with no machine default.
 - Always a new commit. Never amend or rewrite history unless told for that case. No attribution lines.
 - Push only when the user says push in this conversation, for the work named. The approval ends when that push is done. An earlier push, a configured remote, passing checks or "continue" is never push permission. Approving an action that mentions pushing is not approval to push.
 - One worktree per parallel stream. When it lands, merge it into the branch it was cut from (main unless the user or project names an integration branch), then delete the worktree and branch.
