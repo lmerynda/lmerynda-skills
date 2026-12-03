@@ -16,7 +16,9 @@ const state = args.state && fs.existsSync(args.state) ? JSON.parse(fs.readFileSy
 const home = os.homedir();
 
 // Scheduled sweep and digest runs start with these markers; mining them would make the loop reflect on itself.
-const SELF = /\[lmerynda-(sweep|digest)\]/;
+// A project program that opens a session through the plain CLI with a hand-over brief writes [lmerynda-handover]:
+// its metadata looks like a person's, so the marker is the only way to tell nobody typed it.
+const SELF = /\[lmerynda-(sweep|digest|handover)\]/;
 // Sessions another agent started (review councils, dispatched workers) open with a role brief, not a user prompt.
 const AGENT_BRIEF = /^(Act as |You are (a|an|the) )/;
 // A session a program started (Claude Agent SDK entrypoint, a Codex originator other than the interactive clients)
