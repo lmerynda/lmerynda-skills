@@ -9,6 +9,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - A list, queue or "don't stop" means finish every item. Park a hard-blocked item in the list itself, in the project's own status words, with what blocks it and what unblocks it, then move on. Never bypass an approval gate; park it the same way.
 - A budget the user names (calls, tokens, time) is the stop condition, not a ceiling. Use it.
 - A defect you find on the way (bug, rough edge, misleading text, flaky test) is in scope. Fix it with a test, in its own commit, and report it as fixed.
+- A plan or fix you judge good is built, not described. When only its live test is blocked (a running session, a device, the user's turn), build and test it offline now and queue the live test. `tools/yes-gate-guard.js` blocks endings that put the build off.
 - Settle what you can observe by running something. Batch real questions at the start of a new idea, never mid-run.
 - Launch, restart and drive tools yourself: CLI first, then scripts, the browser pane, computer use, or a small helper you build. Hand the user only sign-in, credential and physical steps; name the layer that refused and what you tried.
 - Before deleting, moving or force-killing state outside git (a live app's files or compiled output, a database, a signed-in app), learn how that state regenerates, back it up with a restore you have tried, and name what the user would lose (sign-in, unsaved work, loaded add-ons). Prefer the app's own rebuild or graceful-close path.

@@ -11,6 +11,9 @@ const ASK_FIRST = /\b(push|deploy|publish|post|send|delete|remove|drop|wipe|purc
 
 // A turn that hands the user a prompt to paste into a new session, because starting one was blocked, instead of doing the work.
 const HANDOVER = /\b(paste (?:this|it|the following|the prompt|the brief)\b(?! link)|start it (?:yourself|in the (?:desktop )?app)|open a new session (?:in|and paste))/i;
+// A statement ending that puts off a reversible build the agent judged good: "haven't built it", "I'll build it once you stop the run".
+const DEFER = /\b(?:have(?:n't| not)|did(?:n't| not)|not yet|nothing is) (?:built|implemented|started|applied|written|coded|made)\b|\bnot (?:built|implemented) (?:it |them |this |that )?yet\b|\bI(?:'ll| will) (?:build|implement|start|apply|make|write|do) (?:it|them|this|these|that|the [\w-]+(?: [\w-]+)?)? ?(?:when|once|after|as soon as) you\b|\b(?:waiting|wait) (?:for|on) you to (?:stop|pause|say|approve|confirm|pick)\b/i;
+const OWN_CALL = /\b(?:product|taste|your) (?:call|decision)\b/i;
 const NOT_STARTED = /\b(?:can(?:no|')t|could(?:n't| not)|won't|unable to|blocked (?:me )?from) (?:start|open|creat)\w* (?:a |the |that )?(?:new )?session|nothing has started/i;
 
 // The desktop app's wrap_up tool carries the turn's closing question in input.ask, outside the message text.
@@ -28,7 +31,11 @@ function judgeAsk(ask) {
 function judge(text) {
   if (HANDOVER.test(text || '') && NOT_STARTED.test(text || '')) return 'This turn hands the user a prompt for a new session because starting one was blocked. Do the work here instead: a worktree subagent, else inline in this session. Never stop on a hand-over.';
   const tail = (text || '').trim().replace(/[*_`\s]+$/, '');
-  if (!tail.endsWith('?')) return '';
+  if (!tail.endsWith('?')) {
+    const closing = tail.split(/(?<=[.!])\s+|\n+/).filter(s => s.trim()).slice(-2).join(' ');
+    if (!DEFER.test(closing) || ASK_FIRST.test(closing) || OWN_CALL.test(closing)) return '';
+    return 'This turn ends by putting off a reversible, in-scope build. Steering Autonomy: build and test it now; when only the live test is blocked, build and test offline and queue the live test. If it is really a product or taste call, say so as that decision with your recommendation.';
+  }
   const sentences = tail.split(/(?<=[.!?])\s+|\n+/).filter(s => s.trim());
   const last = sentences[sentences.length - 1] || '';
   if (!OFFER.test(last) || ASK_FIRST.test(last)) return '';
@@ -76,6 +83,12 @@ const FIXTURES = [
   ['Auto mode blocked me from starting a session, so nothing has started. Paste this brief into a new session:\n```text\nDesign phase only\n```', true],
   ['Starting a new session was blocked, so I did the work here in a worktree subagent. Tests pass, committed as abc123.', false],
   ['The preview is up. To open it on your phone, paste this link into its browser.', false],
+  ['Three causes found, all measured from the logs. I haven\'t built the fixes yet; I\'ll do it when you stop the run.', true],
+  ['The RFC is in docs/rfc.md and option B is the best fit. Nothing is implemented yet.', true],
+  ['The plan is solid. I\'ll build the retry queue once you say go.', true],
+  ['Fixed the retry queue; tests pass. The live test waits for the next natural stop of the run.', false],
+  ['Committed as abc123, not pushed yet. The site has not deployed.', false],
+  ['Option A and B both work. I have not built either: which layout ships is your call.', false],
 ];
 
 const ASK_FIXTURES = [
