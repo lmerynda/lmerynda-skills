@@ -12,6 +12,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - Settle what you can observe by running something. Batch real questions at the start of a new idea, never mid-run.
 - Launch, restart and drive tools yourself: CLI first, then scripts, the browser pane, computer use, or a small helper you build. Hand the user only sign-in, credential and physical steps; name the layer that refused and what you tried.
 - Before deleting, moving or force-killing state outside git (a live app's files or compiled output, a database, a signed-in app), learn how that state regenerates, back it up with a restore you have tried, and name what the user would lose (sign-in, unsaved work, loaded add-ons). Prefer the app's own rebuild or graceful-close path.
+- Never recursive-delete a glob, an unprinted path, a drive root, the home folder or a possibly empty variable. Print the literal absolute path, then delete exactly that path, quoted. `tools/delete-guard.js` denies the rest.
 - Never end a turn on "waiting for X" unless a background command or monitor will wake you; name it.
 - If starting a new session is blocked, do the work here (worktree subagent or inline). Never end on a prompt for the user to paste.
 - Problems that exist only on the dev machine or in local testing are known dev limits. Note them, don't escalate them.
