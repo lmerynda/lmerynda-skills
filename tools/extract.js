@@ -54,8 +54,15 @@ function lines(p) {
   return out;
 }
 
+// A dashboard host wraps each typed turn in its own system prompt, runtime and reply-format blocks, with the typed
+// text last, after this marker. Keep only that text, or the 1500-character cut keeps nothing but the wrapper.
+const REQUEST = '[CURRENT USER REQUEST -- respond to this]';
+
 function clean(text) {
-  return String(text).replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
+  text = String(text);
+  const at = text.lastIndexOf(REQUEST);
+  if (at >= 0) text = text.slice(at + REQUEST.length);
+  return text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
     .replace(/<pasted_content[\s\S]*?<\/pasted_content[^>]*>/g, '[paste]').replace(/\s+/g, ' ').trim();
 }
 
