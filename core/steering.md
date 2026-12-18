@@ -45,6 +45,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 
 - A corrected fact about a project goes into that project's skill or memory right away.
 - A rule that keeps failing gets a structural guard (hook, lint, check, script), not more text. The **correct** skill does this for a repo.
+- A behavior rule the user states or agrees to becomes a regression test in the same commit as the code that follows it. Show that the test fails on the old behavior. If no test can hold it, say so and name the check that will.
 
 ## Replies
 
