@@ -27,4 +27,4 @@ The user's named model and reasoning level for a role always win over this table
 | `reflect tooling` | `sonnet` | `inherit-parent`, medium effort |
 | `reflect judgment, divergent, synthesizer` | `opus` | `inherit-parent`, high effort |
 
-Cross-family seats matter most for judges and adversaries, because a judge from the author's family shares its blind spots. Codex has no Claude seat available, so a Codex parent varies the reasoning effort instead and says the panel was single-family.
+Cross-family seats matter most for judges and adversaries, because a judge from the author's family shares its blind spots. Codex has no Claude subagent, so for the roles above a Codex parent varies the reasoning effort instead and says the panel was single-family.
