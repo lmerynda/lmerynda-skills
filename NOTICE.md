@@ -8,6 +8,6 @@ Ported from pstack commit `9e278fe` (pstack 0.15.48) by `tools/port-pstack.js`, 
 
 `reflect-sweep/references/` keeps the judgment, tooling and synthesizer templates from pstack 0.15.36's `reflect`, which upstream cut to one file in 0.15.37. The nightly sweep needs them, and a re-sync does not touch them.
 
-Written here: `core/steering.md`, `lmerynda-mode` (modeled on poteto-mode), git-discipline, live-verification, status-and-resume, supervisor-worker, reflect-sweep, reflect-digest, and `tools/`.
+Written here: `core/steering.md`, `lmerynda-mode` (modeled on poteto-mode), git-discipline, live-verification, status-and-resume, supervisor-worker, council, reflect-sweep, reflect-digest, and `tools/`.
 
 To re-sync with upstream, clone pstack and run `node tools/port-pstack.js <pstack>/skills .`, then review the diff. An exact fix that no longer matches upstream fails loudly. The port rewrites ported files, so an edit made here to one of them must also go in `FIXES` in that script, or the next re-sync drops it.

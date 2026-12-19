@@ -22,6 +22,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 - Code crossing a function boundary → the **architect** skill.
 - Parallel fan-out → the **swarm** skill for coverage, races and exploration. **arena** for design or code bakeoffs, and for creative variants (independent seeds, generate wide, narrow to the best few).
 - Contested design or a risky diff → the **interrogate** skill before landing. The **blast-radius** skill when the change can break something outside the diff.
+- The user says "council" → the **council** skill. Its seats are in that skill, not in `references/model-roles.md`.
 - Someone must judge how a system moves between states, or a bug is best shown as a path through states → read the **statechart** skill and follow it.
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
 - Shipping UI, a game, a CLI or a service → the **live-verification** skill. Reproduce bugs yourself on the same surface.

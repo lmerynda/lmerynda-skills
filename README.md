@@ -10,7 +10,7 @@ How I work with Claude Code and Codex, as an always-on steering file, a router s
 | Router | `lmerynda-mode`: maps a task to a playbook and the skills it needs | by the agent for heavy runs, or by hand: `/lmerynda-mode`, `$lmerynda-mode` in Codex |
 | Granular skills | `git-discipline`, `live-verification`, `status-and-resume`, `supervisor-worker` | by the agent, when a description matches |
 | Principle skills | 17 `principle-*` skills (the 7 that restated a steering rule were dropped) | by the agent when the situation in the description comes up, by name, or routed from `lmerynda-mode` |
-| Workflow skills | `how`, `reframe`, `architect`, `arena`, `swarm`, `interrogate`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `statechart`, `correct`, `reflect`, `automate-me`, and more | by the agent when a description matches, by hand, or routed from a playbook |
+| Workflow skills | `how`, `reframe`, `architect`, `arena`, `swarm`, `interrogate`, `council`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `statechart`, `correct`, `reflect`, `automate-me`, and more | by the agent when a description matches, by hand, or routed from a playbook |
 | Feedback loop | `reflect-sweep` nightly, `reflect-digest` weekly | scheduled tasks in the Claude desktop app |
 
 Every skill is loadable by the agent. `tools/check-skills.js` fails on `disable-model-invocation` or a Codex `allow_implicit_invocation` policy.
