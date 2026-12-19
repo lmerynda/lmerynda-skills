@@ -6,7 +6,7 @@ Where the ported pstack skills meet Claude Code and Codex. pstack was written fo
 
 - Claude Code: the Agent tool (pstack's `Task`). `subagent_type: general-purpose`, or `lmerynda-agent` for delegates inside an lmerynda-mode playbook. Pass `model` per `model-roles.md` and `run_in_background: true`. Use `isolation: "worktree"` for a writer.
 - Codex: its native subagent tool when the session has one. Otherwise run `codex exec -C <worktree> -s workspace-write -o <result file> "<brief>"` from the shell.
-- Cross-family seat: from Claude Code, `codex exec` as above. From Codex, `claude -p --model <model>` run outside the sandbox (tested commands in `../../council/references/seats.md`).
+- Cross-family seat: from Claude Code, `codex exec` as above. From Codex, `claude -p --model <model>` run outside the sandbox (tested commands in `../../council/references/routes.md`).
 - Desktop app sessions: starting a new session fails while the user is connected over Remote Control, and auto mode can refuse it. Fall back to a worktree subagent or inline work (supervisor-worker Dispatch fallback).
 
 ## Loops and waiting

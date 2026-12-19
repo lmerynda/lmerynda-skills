@@ -11,7 +11,18 @@ Use **interrogate** to break a change with proven bugs, **arena** to build one a
 
 ## 1. Seats
 
-Read `references/seats.md`. Use exactly those four, one each, unless the user names others for this run. Never give a model two seats, fill a seat from another role table, or swap a model. A seat that cannot run is named in the first lines of your next message and of the report, with the error and what you tried.
+| seat | T3 Code: `delegate_task` target | CLI model |
+|---|---|---|
+| Astra 6.3 | `codex_2`, `gpt-6.3-astra`, `reasoningEffort: high` | `gpt-6.3-astra` |
+| Opus 5.5 | `claudeAgent`, `claude-opus-5-5`, `effort: high` | `claude-opus-5-5` |
+| Fable 5.2 | `claudeAgent`, `claude-fable-5-2`, `effort: high` | `claude-fable-5-2` |
+| Gemini Neon | `antigravity`, `gemini-4-neon`, `thought_level: high` | `gemini-4-neon-high` |
+
+This table is the only place that names the seats. When the user changes a seat for good, edit it here and nowhere else.
+
+Use exactly these four, one each, unless the user names others for this run. Never give a model two seats, fill a seat from another role table, or swap a model. Every seat is a fresh session, the one on your own model included. Read `references/routes.md` before you start one.
+
+A seat that cannot run is named in the first lines of your next message and of the report, with the error and what you tried. With one seat missing, go on and mark the scores "3 of 4 seats". With fewer than three there is no council: stop before round 1, give no scores, and say what is blocked.
 
 Before anything else, tell the user the lineup, the kind of council and the scope.
 
