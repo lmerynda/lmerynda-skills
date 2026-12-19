@@ -28,7 +28,9 @@ Before anything else, tell the user the lineup, the kind of council and the scop
 
 ## 2. Kind
 
-- **Score**: rate something against a rubric. A baseline is one pass and changes nothing. When the user wants it brought up to a bar, fix what the seats agree on, capture again and run a new scoring round with the same rubric, until every seat gives the bar: 9 out of 10 unless the user names another.
+Every score in either kind is 1.0 to 10.0 in steps of 0.1, always written with one decimal (7.0, 7.3). Put the scale in every brief.
+
+- **Score**: rate something against a rubric. A baseline is one pass and changes nothing. When the user wants it brought up to a bar, fix what the seats agree on, capture again and run a new scoring round with the same rubric, until every seat gives the bar: 9.0 unless the user names another.
 - **Choose**: pick between options. Each seat proposes blind. Merge the proposals, drop the ones that fail a fact check, then each seat scores the rest blind, in alphabetical order with no proposer named.
 
 The scope is the whole thing the user named, not the latest change. For a product that means every screen, judged on both look and interaction.
@@ -38,20 +40,20 @@ The scope is the whole thing the user named, not the latest change. For a produc
 Work in `councils/<date>-<slug>/`, in the folder the user or the project's instructions name, otherwise under the home folder. Never inside a product repo.
 
 1. **Evidence pack**: one `pack/` folder that every seat gets: screenshots, frame sequences where motion matters, the relevant files and measured facts. Keep opinions out of it, the user's included.
-2. **Rubric**: 3 to 6 dimensions, each with written anchors for 2, 5, 8 and 10. Say exactly what each dimension covers, down to which lines or screens, or the seats will score different things. Write it before any seat scores and do not change it between rounds.
+2. **Rubric**: 3 to 6 dimensions, each with written anchors for 2.0, 5.0, 8.0 and 10.0. Seats use the steps between anchors to place the score. Say exactly what each dimension covers, down to which lines or screens, or the seats will score different things. Write it before any seat scores and do not change it between rounds.
 3. **Seat check**: send every seat a tiny task that only someone who opened the pack can answer: one detail from a screenshot and one from a file. Fix a seat that fails, or report it, before round 1.
 
 ## 4. Rounds
 
 1. **Independent.** All seats start at once with the same brief: scope, pack, rubric, output format. Every seat scores every dimension, and each claim cites a screenshot, or a file and line. Leave out the user's opinion, your own view and that other seats exist. Save no answer where a seat can read it until all have answered.
-2. **Cross-examination.** Only for dimensions or options where scores differ by 2 or more. Start each seat fresh with the pack, its own round 1 answer, and the others' scores and reasons with the model names removed. Each keeps or changes its score and says why. Run this once.
+2. **Cross-examination.** Only for dimensions or options where the highest and lowest score differ by 2.0 or more. Start each seat fresh with the pack, its own round 1 answer, and the others' scores and reasons with the model names removed. Each keeps or changes its score and says why. Run this once.
 3. **Settle.** Check disputed facts yourself on the real thing. Correct the fact in the report, never a seat's score.
 
 ## 5. Report
 
 Write `report.md` and lead your reply with the same content:
 
-1. Scores: one row per dimension or option, one column per seat, then the median and the spread (lowest to highest). Show round 1 and the final score where they differ.
+1. Scores: one row per dimension or option, one column per seat, then the median, rounded to 0.1, and the spread (lowest to highest). Show round 1 and the final score where they differ.
 2. Causes or findings, ranked, each with its evidence and which seats raised it. For a choice: the winner, the runner-up and why.
 3. How the user's own view, if they gave one, holds up against the evidence.
 4. What was not checked, and any seat that did not run.
