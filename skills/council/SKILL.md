@@ -39,14 +39,16 @@ The scope is the whole thing the user named, not the latest change. For a produc
 
 Work in `councils/<date>-<slug>/`, in the folder the user or the project's instructions name, otherwise under the home folder. Never inside a product repo.
 
-1. **Evidence pack**: one `pack/` folder that every seat gets: screenshots, frame sequences where motion matters, the relevant files and measured facts. Keep opinions out of it, the user's included.
+1. **Evidence pack**: one `pack/` folder that every seat gets: screenshots, frame sequences where motion matters, the relevant files and measured facts. Keep opinions out of it, the user's included. Check every fact against the real thing before a seat reads it, and take timings from a run without screen recording. Anything used as a yardstick gets the same evidence, and a check that it is what you call it (who built it, for example).
 2. **Rubric**: 3 to 6 dimensions, each with written anchors for 2.0, 5.0, 8.0 and 10.0. Seats use the steps between anchors to place the score. Say exactly what each dimension covers, down to which lines or screens, or the seats will score different things. Write it before any seat scores and do not change it between rounds.
 3. **Seat check**: send every seat a tiny task that only someone who opened the pack can answer: one detail from a screenshot and one from a file. Fix a seat that fails, or report it, before round 1.
 
 ## 4. Rounds
 
+When the question is whether something fits in with its surroundings, start with a blind test: crops of it and of the yardstick, shuffled, with names, titles and telling file names removed. Each seat says which ones do not belong and what gave them away, before it sees any other evidence. Keep the key where no seat can read it.
+
 1. **Independent.** All seats start at once with the same brief: scope, pack, rubric, output format. Every seat scores every dimension, and each claim cites a screenshot, or a file and line. Leave out the user's opinion, your own view and that other seats exist. Save no answer where a seat can read it until all have answered.
-2. **Cross-examination.** Only for dimensions or options where the highest and lowest score differ by 2.0 or more. Start each seat fresh with the pack, its own round 1 answer, and the others' scores and reasons with the model names removed. Each keeps or changes its score and says why. Run this once.
+2. **Cross-examination.** Only for dimensions or options where the highest and lowest score differ by 2.0 or more. Start each seat fresh with the pack, its own round 1 answer, and the others' scores and reasons with the model names removed. Each keeps or changes its score and says why. Run this once. When the report needs the gain from fixing each cause, merge the round 1 causes into one fixed list and have every seat put a gain on each item in this round, even if no score is disputed.
 3. **Settle.** Check disputed facts yourself on the real thing. Correct the fact in the report, never a seat's score.
 
 ## 5. Report

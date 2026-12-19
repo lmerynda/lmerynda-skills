@@ -22,6 +22,6 @@ AGY="$(ls -d ~/.t3/tools/antigravity-acp/*/versions/*/ | tail -1)agy.exe"
 
 ## Quirks
 
-- Neon is refused shell commands in headless runs, and in plan mode it answers "I have created the implementation plan" instead of the answer. End its brief, and only its brief, with: "Use your file viewer and run no shell commands. Give the whole answer in your reply. Write no plan and no file." If it still cannot open something, paste the text into its brief.
+- Neon is refused shell commands in headless runs, and in plan mode it answers "I have created the implementation plan" instead of the answer. End its brief, and only its brief, with: "Use your file viewer and run no shell commands. Give the whole answer in your reply. Write no plan and no file." It cannot list folders either, so give it the full path of every file in the pack. If it still cannot open something, paste the text into its brief.
 - Astra reads files through its shell. A "no shell" line in its brief blinds it.
 - Neon remembers past conversations. For a blind proposal round on the CLI, run it with `HOME` and `USERPROFILE` set to an empty folder; its sign-in still works.
