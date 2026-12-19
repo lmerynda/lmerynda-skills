@@ -32,3 +32,10 @@ test('folders and files mixed; a clean file exits 0', () => {
 test('no old root is a usage error (exit 2)', () => {
   assert.equal(run().status, 2);
 });
+
+test('a path that does not exist is a usage error (exit 2), not a crash', () => {
+  const r = run('C:/projects/old-name', path.join(tmp(), 'missing.md'));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /no such file or folder/);
+  assert.doesNotMatch(r.stderr, /node:fs/);
+});

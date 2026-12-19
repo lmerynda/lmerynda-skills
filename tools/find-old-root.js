@@ -30,6 +30,7 @@ function scan(p) {
 }
 
 for (const d of dirs.length ? dirs : ['.']) {
+  if (!fs.existsSync(d)) { console.error(`no such file or folder: ${d}`); process.exit(2); }
   // A file named on the command line (e.g. ~/.claude/CLAUDE.md) is scanned on its own.
   if (fs.statSync(d).isFile()) { scan(d); continue; }
   walk(d);
