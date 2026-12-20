@@ -42,6 +42,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 - `tools/extract.js`: typed prompts from Claude Code and Codex transcripts, with the agent text each one answered.
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
 - `tools/find-old-root.js`: after a project move, lists files and worktree links that still point at the old location.
+- `tools/test-usefulness.js`: logs what unit tests were worth in a conversation (runs, real bugs caught, false alarms, bugs missed, tests written, verdict) to `~/.lmerynda-skills/test-usefulness.jsonl`; `report` groups the log by project and task difficulty. `node --test tools/test-usefulness.test.js` runs its tests.
 - `tools/port-pstack.js`: re-ports pstack from upstream.
 - `tools/branch-state.js`: one line per branch with its base, commits ahead and behind, merged or not, and worktree. `--leftovers` lists merged branches that still exist and exits 1 until they are deleted; `--test` runs its fixtures.
 - `tools/session-inventory.js`: one row per Claude Code or Codex session of the current project (or `--all`): idle hours since the last typed message, its checkout's unmerged and uncommitted work, and whether it is safe to archive. `--test` runs its fixtures.

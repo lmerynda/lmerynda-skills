@@ -36,6 +36,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 - After changing code a running app uses, restart it before you report.
 - The user's limit on what to run beats any repo or steering rule. Don't run the excluded step, and don't suggest it later.
 - Tests cover the boundaries: empty, zero and negative, largest, non-ASCII, multi-digit ordering, error exits. No conditionals that skip or weaken assertions; gate slow layers by suite, not by `if`.
+- A conversation that ran unit tests ends its done report with one line on what they were worth, and logs it: `node F:/projects/lmerynda-skills/tools/test-usefulness.js add` (fields in the file header). Count runs, real bugs caught, false alarms, bugs the tests missed and tests written from this conversation's actual output, not from memory. Rate difficulty by the task, not by how testing went: easy is one obvious change, medium takes several files or a diagnosis, hard spans systems or needed a redesign or repeated attempts. "Wasteful" and "caught 0" are as welcome as "useful": the user is collecting data, not defending tests. Only the main conversation logs, with its workers' tests included; if work continues, log the same task again with the new totals.
 
 ## Design
 
