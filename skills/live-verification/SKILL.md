@@ -30,6 +30,7 @@ Done means checked on the real thing. A passing unit test, a clean compile or a 
 - When Docker or WSL stops answering (often after a reboot), run `scripts/container-up.sh` yourself and rerun the blocked check. Restarting the runtime is reversible and never the user's call, so never report the check as not run for this. Say in the report that you restarted a runtime other sessions share.
 - When the user says they need the computer, use headless and CLI paths only. When they say they are away, drive the GUI.
 - Run live checks from a separate worktree when other sessions work in the main checkout.
+- Stop what a check started (dev server, headless browser, emulator) in the same script, on failure as well as success, and record each PID at launch. Before the done report, list those PIDs and stop any still alive, by PID and never by process name. Name anything you leave running on purpose.
 
 ## Tests
 
