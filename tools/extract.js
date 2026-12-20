@@ -37,8 +37,9 @@ function programmatic(tool, events) {
   const origin = meta && meta.payload && meta.payload.originator;
   return !!origin && !INTERACTIVE_CODEX.test(origin);
 }
-// A T3 Code relay (one thread's agent writing into another) arrives as a human-origin user event; skip that prompt, keep the session.
-const NOISE =/^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff|\[T3 Code: the agent )/;
+// T3 Code relays (one thread's agent writing into another) and its notices that a delegated task or launched thread ended
+// arrive as human-origin user events; skip those prompts, keep the session.
+const NOISE =/^(<|# AGENTS\.md|Caveat:|\[Request interrupted|This session is being continued|<command-|Base directory for this skill|You are judging|<environment_context>|<user_instructions>|<turn_aborted>|Context handoff|\[T3 Code: the agent |Delegated task node:delegated-task:|The thread you launched, \[.*\]\(t3-thread:)/;
 
 function walk(d, pred, acc = []) {
   if (!fs.existsSync(d)) return acc;

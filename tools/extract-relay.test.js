@@ -39,3 +39,13 @@ test('a session holding only a relay yields nothing; the header mid-prompt does 
 test('empty home yields no rows', () => {
   assert.deepEqual(extract({}), []);
 });
+
+test('T3 Code notices about delegated tasks and launched threads are skipped; a typed prompt that mentions one is kept', () => {
+  const rows = extract({ s: [
+    'Delegated task node:delegated-task:command%3Amcp%3Af51e (Round 1) in child thread thread:delegated-task:f51e [completed]: Score 6.',
+    'The thread you launched, [demo: Überprüfung [v2]](t3-thread://v2/d8e7/mcp:launch:62f9), ended: completed. Read it with t3_thread_read',
+    'Delegated task 4 looks wrong, redo it',
+    'The thread you launched, is it done?',
+  ] });
+  assert.deepEqual(rows.map(r => r.text), ['Delegated task 4 looks wrong, redo it', 'The thread you launched, is it done?']);
+});
