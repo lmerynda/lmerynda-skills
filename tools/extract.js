@@ -24,6 +24,9 @@ const AGENT_BRIEF = /^(Act as |You are (a|an|the) )/;
 // A session another session spawned (a review seat, a judge, a brief run in a temp folder) carries a derived-from
 // record with via "subprocess". Its prompt is the spawning agent's text, whatever it opens with.
 const startedBySession = events => events.some(o => o.type === 'derived-from' && (o.sessions || []).some(s => s.via === 'subprocess'));
+// Background helpers (prompt suggestions, session naming, memory passes) send only program-written briefs,
+// each opening "You are <doing>". A session where every prompt reads that way has no typed prompt in it.
+const PROGRAM_BRIEF = /^You are /;
 // A session a program started (Claude Agent SDK entrypoint, a Codex originator other than the interactive clients)
 // that holds a single prompt is a one-shot harness run: a bench task, an eval judge, a lesson miner. Nobody typed it.
 // SDK sessions with follow-ups stay, since some UIs on the SDK carry a person's prompts.
@@ -138,7 +141,7 @@ for (const { tool, f } of sources) {
   const events = lines(f);
   const prompts = [...(tool === 'claude' ? claudeSession(events) : codexSession(events))];
   if (prompts.length && SELF.test(prompts[0].text)) { skippedSelf++; continue; }
-  if (prompts.length && (AGENT_BRIEF.test(prompts[0].text) || startedBySession(events))) { skippedAgent++; continue; }
+  if (prompts.length && (AGENT_BRIEF.test(prompts[0].text) || startedBySession(events) || prompts.every(p => PROGRAM_BRIEF.test(p.text)))) { skippedAgent++; continue; }
   if (prompts.length === 1 && programmatic(tool, events)) { skippedHarness++; continue; }
   const project = tool === 'codex' ? codexProject(events) : path.basename(String((prompts.find(p => p.cwd) || {}).cwd || path.dirname(f)));
   const fresh = prompts.filter(p => p.text && Date.parse(p.ts) > mark);
