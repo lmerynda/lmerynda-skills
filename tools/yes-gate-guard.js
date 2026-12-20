@@ -13,6 +13,12 @@ const ASK_FIRST = /\b(push|deploy|publish|post|send|delete|remove|drop|wipe|purc
 const HANDOVER = /\b(paste (?:this|it|the following|the prompt|the brief)\b(?! link)|start it (?:yourself|in the (?:desktop )?app)|open a new session (?:in|and paste))/i;
 const NOT_STARTED = /\b(?:can(?:no|')t|could(?:n't| not)|won't|unable to|blocked (?:me )?from) (?:start|open|creat)\w* (?:a |the |that )?(?:new )?session|nothing has started/i;
 
+// A turn that calls a tool surface unavailable and hands the user a launch or browser step, without naming what was tried.
+// Steering Autonomy: drive tools yourself and hand over only sign-in, credential and physical steps.
+const UNAVAILABLE = /\b(browser pane|in-app browser|built-in browser|claude in chrome|chrome|edge|computer use|the pane)\b[^.\n]{0,60}\b(?:is ?n[o']t|not|un)(?: currently)? ?(?:available|connected|reachable|running)|\b(?:can(?:no|')t|could(?:n't| not)|unable to) (?:reach|open|use|access|drive|control) (?:the |your )?(browser pane|in-app browser|built-in browser|browser|chrome|edge|computer use)\b/i;
+const HAND_STEP = /\b(?:please|could you|can you|you(?:'ll)? (?:need|have) to|once you(?:'ve)?)\s+(?:open|start|launch|run|click|create|set up|go to)\b/i;
+const TRIED = /\btried\b/i;
+
 // The desktop app's wrap_up tool carries the turn's closing question in input.ask, outside the message text.
 // An ask is always a question, so a bare next step ("Build the X scenarios next?") is an offer too.
 const NEXT_STEP = /^(?:yes,? )?(build|start|go on|continue|fix|make|run|add|cover|tune|measure|apply|write|implement|test|try|do|finish|wire|extend|update|move on)\b|\bnext\?$/i;
@@ -27,6 +33,7 @@ function judgeAsk(ask) {
 // Judge one final assistant message. Returns a reason string to block, or '' to allow the stop.
 function judge(text) {
   if (HANDOVER.test(text || '') && NOT_STARTED.test(text || '')) return 'This turn hands the user a prompt for a new session because starting one was blocked. Do the work here instead: a worktree subagent, else inline in this session. Never stop on a hand-over.';
+  if (UNAVAILABLE.test(text || '') && HAND_STEP.test(text || '') && !TRIED.test(text || '')) return 'This turn calls a tool surface unavailable and hands the user a launch or browser step. Steering Autonomy: try every surface yourself (CLI, scripts, the browser pane, Claude in Chrome, computer use), launch what is only not running, and hand over only sign-in, credential and physical steps. Do the step, or name each surface you tried and what it returned.';
   const tail = (text || '').trim().replace(/[*_`\s]+$/, '');
   if (!tail.endsWith('?')) return '';
   const sentences = tail.split(/(?<=[.!?])\s+|\n+/).filter(s => s.trim());
@@ -76,6 +83,11 @@ const FIXTURES = [
   ['Auto mode blocked me from starting a session, so nothing has started. Paste this brief into a new session:\n```text\nDesign phase only\n```', true],
   ['Starting a new session was blocked, so I did the work here in a worktree subagent. Tests pass, committed as abc123.', false],
   ['The preview is up. To open it on your phone, paste this link into its browser.', false],
+  ['The browser pane is not available in this session. Please open Chrome and go to the Discord channel, then tell me when it is loaded.', true],
+  ["I can't reach Chrome from here. Could you start Chrome so I can continue the scrape?", true],
+  ['Chrome is not running, so I started it from the CLI and the scrape is going; 40 of 120 pages done.', false],
+  ['The browser pane is not available here; I tried Claude in Chrome (not connected) and computer use (Chrome granted read-only). Please open the page in Chrome yourself.', false],
+  ['The consent screen loaded in the browser pane. Please sign in there with your Google account and I will check the result.', false],
 ];
 
 const ASK_FIXTURES = [
