@@ -46,6 +46,7 @@ Always-on rules for every project. Source: `F:\projects\lmerynda-skills\core\ste
 ## Corrections
 
 - A corrected fact about a project goes into that project's skill or memory right away.
+- A domain rule the user states (how a setup triggers, what a game rule is, what a record holds) goes into the project's domain doc the moment it is stated, before any code. Restate the whole model back once. When a rule reads more than one way, propose one worked example on the user's own data instead of listing abstract readings.
 - A rule that keeps failing gets a structural guard (hook, lint, check, script), not more text. The **correct** skill does this for a repo.
 - A behavior rule the user states or agrees to becomes a regression test in the same commit as the code that follows it. Show that the test fails on the old behavior. If no test can hold it, say so and name the check that will.
 
