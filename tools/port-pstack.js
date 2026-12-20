@@ -8,7 +8,7 @@ const DROPPED = new Set(['principle-encode-lessons-in-structure', 'principle-laz
   'principle-never-block-on-the-human', 'principle-outcome-oriented-execution', 'principle-prove-it-works', 'principle-subtract-before-you-add']);
 const SKILLS = ['architect', 'arena', 'automate-me', 'benchmark-checklist', 'blast-radius', 'bro', 'correct', 'create-verification-skill',
   'figure-it-out', 'how', 'in-your-own-words', 'interrogate', 'ketchup', 'maintain-verification-skill', 'recall', 'reflect',
-  'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd', 'reframe',
+  'sharpen', 'show-me-your-work', 'statechart', 'swarm', 'tdd', 'reframe', 'no-prose',
   ...fs.readdirSync(src).filter(d => d.startsWith('principle-') && !DROPPED.has(d))];
 // statechart's test corpus is 376 files that every install would copy twice. Run it from a pstack clone.
 const SKIP = /[\\/]statechart[\\/]scripts[\\/]test[\\/]/;
@@ -107,11 +107,17 @@ const FIXES = {
       'Never edit the installed copies under `~/.claude/skills/` or `~/.codex/skills/`. Edit the skill in the lmerynda-skills repo (or the project repo for a project skill), then reinstall with `install.sh`. Never push.'],
   ],
   'show-me-your-work/SKILL.md': [[' (the **unslop** skill applies to log text too)', '']],
-  'statechart/SKILL.md': [['The first run installs TLC and Java with mise and needs the network.',
-    'The first run installs TLC and Java with mise and needs the network. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash, and pass `--out` a folder that does not exist yet: an existing empty one fails with EPERM.']],
+  'statechart/SKILL.md': [['The first TLA+ run installs TLC and Java with mise and needs network access.',
+    'The first TLA+ run installs TLC and Java with mise and needs network access. Without mise, set `TLA2TOOLS` to a `tla2tools.jar` (URL and checksum in `TLC_TOOL` in `scripts/run.ts`; this machine keeps it at `~/.lmerynda-skills/tools/tla2tools.jar`) and have Java on PATH or in `JAVA`. On Windows, run the launcher from Git Bash, and pass `--out` a folder that does not exist yet: an existing empty one fails with EPERM.']],
   'statechart/scripts/package.json': [
     ['"@cursor-skill/statechart"', '"statechart"'],
     [',\n  "scripts": {\n    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"\n  },\n  "devDependencies": {\n    "fast-check": "4.5.3"\n  }', ''],
+  ],
+  'no-prose/SKILL.md': [
+    ['including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.claude/skills/**`, and architecture or spec docs.', 'including `AGENTS.md`, `CLAUDE.md`, `.claude/skills/**`, `core/steering.md`, and architecture or spec docs.'],
+    ['Apply the **principle-encode-lessons-in-structure** skill before ablating any prose.', 'Apply the steering Corrections rule (a rule that keeps failing gets a structural guard) before ablating any prose.'],
+    ['Follow the [Eval playbook](../poteto-mode/playbooks/eval.md)', 'Follow the [Eval playbook](../lmerynda-mode/playbooks/eval.md)'],
+    ['description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose."', 'description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose, or when a steering file, rule set or skill has grown long enough that agents may not follow it."'],
   ],
   'swarm/SKILL.md': [
     ['`environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user\'s computer.',
