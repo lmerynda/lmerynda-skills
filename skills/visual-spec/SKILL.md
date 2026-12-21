@@ -1,6 +1,6 @@
 ---
 name: visual-spec
-description: "Think a feature through with the user on an HTML page: first the big picture alone (what it is, what changes for the person, its main parts and how they work together, the choices that set its direction), then, once the user confirms it, the details, each on the part it belongs to. Use when a feature is being specced, planned or designed, when the user asks for a spec, a plan page or an explainer, or when parts, states or steps would be clearer seen than read. Not for a question that a sentence or a small table answers."
+description: "Think a feature through with the user on an HTML page: first the big picture alone (what it is, whether to build it, what changes for the person, its main parts and how they work together, the choices that set its direction), then, once the user confirms it, the details, each on the part it belongs to. Use when a feature is being specced, planned or designed, when the user asks for a spec, a plan page or an explainer, or when parts, states or steps would be clearer seen than read. Not for a question that a sentence or a small table answers."
 ---
 
 # Visual spec
@@ -18,7 +18,10 @@ Read the code, docs and tests it touches first: the big picture is simple, and s
 
 - **The idea**, in five lines, before you draw: the problem and who has it; what the feature is; how it works overall; what changes for that person; what it rests on that nobody has shown yet. If a line will not come, read on, or settle it with the user (the **grilling** skill).
 - **Facts**, each with its `file:line` and marked as existing, proposed, open or not known. Never fill a gap with a plausible number or name.
-- **Consequences**: walk the feature through once as its user and once as its data. Write down what surprises you: work lost, a promise the code does not keep, a case where the feature does not help.
+- **One real record**: before you draw, take one from the repo or its data, whole and as it is: a stored row, a recording, a fixture, an example in the docs. Write down what the request takes for granted about it, carry it through the idea to the end, and ask what goes wrong with exactly this one. The page is drawn with it. If you find none, the idea is untried on real data, and that is a finding.
+- **Consequences**: walk the feature through as its user, first exactly as it was asked for. Compare where that person ends up with where they are today: do they already have it, or are they worse off? Write down what surprises you: work lost, a promise the code does not keep, a case where the feature does not help.
+- **The work**: what has to be new or changed for the version you suggest, what stays, and which piece is the hard one, all read from the code. Nobody has measured hours or days, so there are none.
+- **Your recommendation**: build it as asked, build it changed, or do not build it, and the one fact that decides it.
 - **Details for level 2**, sorted by part: limits, races, messages, edge cases, exact values, files.
 
 One question decides where a finding goes: **would the user change or drop the idea because of it?** If yes, the big picture shows the consequence without its mechanics ("in a fight the ship is lost before the pilot is back", not the damage per second). If no, it waits in the notes.
@@ -28,10 +31,13 @@ One question decides where a finding goes: **would the user change or drop the i
 It shows these and nothing else:
 
 - **What the feature is**, for whom and against which problem, in a sentence or two.
-- **What changes for that person**: one telling moment, and what they have at the end of it. Today and proposed stand next to each other in the same form, the same things in the same order, so that the gain, or a missing gain, is the first difference seen. Cut a real screen down to the region that carries the change, close enough that its text can be read.
-- **The main parts and how they work together**: three to six, in the user's words, with the normal path through them. What is new to that person looks different from what they have today, also when its code already exists; a screen with anything new on it is not "today".
+- **What you recommend**, directly under it and as easy to see, in one line: build it, build it changed and how, or do not build it and what serves the person instead; then, in one sentence, what decides it. A sound idea gets a plain "build it". What a careful builder would add anyway is no change: it is drawn on its part.
+- **How much work it is**, in one line under that, in plain words: what is new, what stays, what is hard.
+- **What changes for that person**: one telling moment, and what they have at the end of it. Today and proposed stand next to each other in the same form, the same things in the same order, so that the gain, or a missing gain, is the first difference seen. Cut a real screen down to the region that carries the change, close enough that its text can be read; grey boxes in its place have to be decoded.
+- **The main parts and how they work together**: three to six, in the user's words, with the normal path through them. What is new to that person looks different from what they have today, also when its code already exists; a screen with anything new on it is not "today". Name them on the centre picture; a second drawing or list of the parts only repeats it.
 - **What could overturn it**: an unproven assumption, a case it does not help, something it takes away. Draw it on the part where it bites, as visible as what speaks for the idea.
-- **One to three choices that change its direction**: the options, what each leads to, and the one you suggest. Draw each option in the shapes of the centre picture, cropped to the part that differs, so that the difference is the first thing seen: neither a new diagram to learn nor a full copy to compare. A choice that leaves the picture the same is a detail.
+- **The harm, only when the request as worded defeats its own purpose**: the person ends up no better off than today, or worse, in the very thing they asked for. The centre picture then shows today, the feature as asked and the version you suggest, each as the moment that person meets on the screen and not as a chart of your argument, with the loss drawn where it happens; drawing only your version hides from the user what they asked for. Any other flaw stays a mark on its part, and the picture stays the idea.
+- **One or two choices that change its direction**, besides the recommendation: the options, what each leads to, and the one you suggest. Draw each option in the shapes of the centre picture, cropped to the part that differs, so that the difference is the first thing seen: neither a new diagram to learn nor a full copy to compare. A choice that leaves the picture the same is a detail, and so is one the recommendation has already made. When you recommend against building, the first choice is what else would meet the need behind the request.
 
 Make it something to think with, not a poster:
 
@@ -68,9 +74,9 @@ Then test the thinking. Give a fresh agent on your strongest model, which has no
 3. Which choice would you question, and why?
 4. What would make this a bad idea?
 5. What did you skip or read twice?
-6. (once the others are answered) This is what the user asked for, in their words: … Is it the right idea? Yes or no, and what decides it.
+6. (once the others are answered) This is what the user asked for, in their words: … Should it be built like that, changed or not at all, and what decides it? How much work is it?
 
-Compare with your five lines. If 1 or 2 is wrong or vague, the picture is at fault: redraw it, don't add a caption. If 4 misses the real weakness in your notes, the page hides it. What it skipped in 5 is redrawn or removed. A no in 6 goes back to step 1: the idea is wrong, not the page. After a change to the centre picture, test again with another fresh agent. Agents put up with clutter that people do not, so good answers do not prove that the page is calm: that is your own look. If you cannot start one, answer the questions yourself from the picture with its text covered.
+Compare with your five lines. If 1 or 2 is wrong or vague, the picture is at fault: redraw it, don't add a caption. If 4 misses the real weakness in your notes, the page hides it. What it skipped in 5 is redrawn or removed. When 6 differs from your recommendation, or agrees for another reason, go back to step 1: one of the two is wrong. After a change to the centre picture, test again with another fresh agent. Agents put up with clutter that people do not, so good answers do not prove that the page is calm: that is your own look. If you cannot start one, answer the questions yourself from the picture with its text covered.
 
 Check every claim on the page against your facts once more, and against newer evidence in the repo.
 
@@ -78,13 +84,13 @@ Check every claim on the page against your facts once more, and against newer ev
 
 Publish with spec-host, the local page server: its index page, http://127.0.0.1:5195/, shows the exact command under "Add a spec", and the command prints the PC link and the phone link. Open the published address to check it. When spec-host does not answer, give the file path and say so.
 
-The reply is both links, the idea as you understood it in two sentences, the choices with your suggestions, and one question: is this the right idea?
+The reply is both links, the idea as you understood it in two sentences, your recommendation with what decides it and the work it takes, the choices with your suggestions, and one question: is this the right idea?
 
 Then stop work on the spec: this is the user's product call. In an unattended run, park it there and go on with other work. When the user corrects the idea, redraw the big picture and ask again.
 
 ## 6. Add the details
 
-After the yes the big picture stays on top, as easy to take in as before, marked confirmed with the date. Settled choices become part of it. First check again what the details will rest on: a measured figure or a screenshot taken before the code last changed is measured or taken anew, or marked as old.
+After the yes the big picture stays on top, as easy to take in as before, marked confirmed with the date. Settled choices become part of it, and what the user decided replaces the recommendation. First check again what the details will rest on: a measured figure or a screenshot taken before the code last changed is measured or taken anew, or marked as old.
 
 Then go part by part, the riskiest or the one the user asks about first.
 
@@ -134,4 +140,4 @@ The page is the spec: when a decision falls or the code moves, edit it and publi
 - **The user asks for details straight away**: draw the big picture first anyway, then open the part they asked about in the same run. Say that the picture is not confirmed.
 - **The user has already agreed the idea**, here or in a plan: draw it from their words, mark it confirmed, and go on to the details.
 - **A tiny feature**, one part and no choice of direction: one page at once, its few details on the picture. If a sentence does it, no page.
-- **Explaining something that exists**: nothing to confirm. Draw the big picture, then open the parts the reader asks about.
+- **Explaining something that exists**: nothing to recommend or confirm. Draw the big picture, then open the parts the reader asks about.
