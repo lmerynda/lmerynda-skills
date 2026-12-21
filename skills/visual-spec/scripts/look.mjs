@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Look at a page the way its reader will: 2K and phone width, light and dark, scrolled screen by screen.
-// usage: node look.mjs <page.html | folder with index.html | http(s) address> --out <folder> [--state "name=<js>"]...
+// usage: node look.mjs <page.html | folder with index.html | http(s) address> --out <folder> [--part <id>]... [--state "name=<js>"]...
 //
 // Writes one PNG per 2K screen and contact sheets of phone screens (four to a sheet), and prints what is broken:
 // cut or covered text, text too small or too faint, sideways overflow, script errors, requests that fail or leave
-// the page's own address. A --state runs its script on a freshly loaded page, then checks and shoots what is on
+// the page's own address. A --part opens the page at #<id> and does the same for what that address opens, from where the
+// reader lands to its end, and counts its words. A --state runs its script on a freshly loaded page, then checks and shoots what is on
 // screen: use it for each step or option a reader can reach.
 // Exit 0: nothing found. 1: problems listed. 2: usage. Needs Node 22+ and Chrome or Edge (CHROME_PATH overrides).
 import { spawn } from 'node:child_process'
@@ -24,7 +25,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 't
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 function usage(message) {
-  console.error(`${message}\nusage: node look.mjs <page.html | folder | address> --out <folder> [--state "name=<js>"]...`)
+  console.error(`${message}\nusage: node look.mjs <page.html | folder | address> --out <folder> [--part <id>]... [--state "name=<js>"]...`)
   process.exit(2)
 }
 
@@ -216,7 +217,7 @@ function inspect({ smallest, mobile }) {
 async function main() {
   let args
   try {
-    args = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, state: { type: 'string', multiple: true, default: [] } } })
+    args = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, part: { type: 'string', multiple: true, default: [] }, state: { type: 'string', multiple: true, default: [] } } })
   } catch (error) { usage(error.message) }
   const [target, ...rest] = args.positionals
   if (!target || rest.length || !args.values.out) usage('needs one page and --out')
@@ -225,6 +226,8 @@ async function main() {
     if (!/^[\w-]+$/.test(text.slice(0, Math.max(cut, 0)))) usage(`--state "${text}" is not name=<js>`)
     return { name: text.slice(0, cut), script: text.slice(cut + 1) }
   })
+  const parts = args.values.part
+  for (const part of parts) if (!/^[\w-]+$/.test(part)) usage(`--part "${part}" is not an id`)
   const out = path.resolve(args.values.out)
   mkdirSync(out, { recursive: true })
   const { address, close } = await serve(target)
@@ -261,8 +264,9 @@ async function main() {
     await send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: view.scale, mobile: view.mobile })
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] })
     if (view.mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true })
-    const load = async () => {
-      await send('Page.navigate', { url: address })
+    const load = async (hash = '') => {
+      await send('Page.navigate', { url: 'about:blank' }) // a new #part alone would keep the old page and its state
+      await send('Page.navigate', { url: address + hash })
       for (let tries = 0; tries < 100 && !(await run(`location.href !== 'about:blank' && document.readyState === 'complete'`).catch(() => false)); tries++) await sleep(100)
       await run('document.fonts.ready.then(() => 0)')
       await sleep(500)
@@ -271,18 +275,36 @@ async function main() {
     const save = (name, data) => writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
     const check = async (place) => report(place, await run(`(${inspect})(${JSON.stringify(view)})`))
 
-    await load()
-    const facts = await run(`({ height: document.documentElement.scrollHeight, words: document.body.innerText.split(/\\s+/).filter(Boolean).length, title: document.title, shade: getComputedStyle(document.body).backgroundColor + getComputedStyle(document.documentElement).backgroundColor })`)
-    const screens = Math.ceil((facts.height - 1) / view.height)
-    const shots = []
-    for (let i = 0; i < Math.min(screens, MOST_SCREENS[viewName]); i++) {
-      await run(`scrollTo({ top: ${i * view.height}, behavior: 'instant' })`)
-      await sleep(250)
-      await check(`${where} screen ${i + 1}`)
-      const shot = await shoot()
-      viewName === '2k' ? save(`2k-${theme}-${String(i + 1).padStart(2, '0')}`, shot) : shots.push(shot)
+    const measure = () => run(`({ height: document.documentElement.scrollHeight, words: document.body.innerText.split(/\\s+/).filter(Boolean).length, title: document.title, shade: getComputedStyle(document.body).backgroundColor + getComputedStyle(document.documentElement).backgroundColor })`)
+    const sheets = [] // phone screens, put side by side at the end
+    /** Checks and shoots `height` pixels of the page, screen by screen from `top`; returns how many screens that is. */
+    const walk = async (top, height, place, prefix = '') => {
+      const screens = Math.max(1, Math.ceil((height - 1) / view.height)), shots = []
+      for (let i = 0; i < Math.min(screens, MOST_SCREENS[viewName]); i++) {
+        await run(`scrollTo({ top: ${top + i * view.height}, behavior: 'instant' })`)
+        await sleep(250)
+        await check(`${place} screen ${i + 1}`)
+        const shot = await shoot()
+        viewName === '2k' ? save(`${prefix}2k-${theme}-${String(i + 1).padStart(2, '0')}`, shot) : shots.push(shot)
+      }
+      if (shots.length) sheets.push({ prefix, shots })
+      if (screens > MOST_SCREENS[viewName]) notes.push(`${place}: only the first ${MOST_SCREENS[viewName]} of ${screens} screens were looked at`)
+      return screens
     }
-    if (screens > MOST_SCREENS[viewName]) notes.push(`${where}: only the first ${MOST_SCREENS[viewName]} of ${screens} screens were looked at`)
+
+    await load()
+    const facts = await measure()
+    const screens = await walk(0, facts.height, where)
+    const opened = []
+    for (const part of parts) {
+      await load(`#${part}`)
+      await shoot() // draws a frame: a page may go to its part only then
+      await sleep(250)
+      const open = await measure()
+      const words = open.words - facts.words
+      if (words <= 0) { report(where, [`#${part} opens nothing`]); continue }
+      opened.push({ part, words, screens: await walk(await run('scrollY'), open.height - facts.height, `${where} #${part}`, `part-${part}-`) })
+    }
     for (const { name, script } of states) {
       await load()
       try { await run(`(async () => { ${script} })().then(() => 0)`) } catch (error) { report(where, [`--state ${name} failed: ${error.message.split('\n')[0]}`]); continue }
@@ -291,19 +313,19 @@ async function main() {
       save(`state-${name}-${viewName}-${theme}`, await shoot())
     }
     browser.listeners.delete(listen)
-    if (shots.length) {
+    if (sheets.length) {
       await send('Page.navigate', { url: 'about:blank' })
       await send('Emulation.setDeviceMetricsOverride', { width: 1800, height: 1000, deviceScaleFactor: 1, mobile: false })
       const { frameTree } = await send('Page.getFrameTree')
-      for (let i = 0; i < shots.length; i += 4) {
+      for (const { prefix, shots } of sheets) for (let i = 0; i < shots.length; i += 4) {
         const row = shots.slice(i, i + 4).map((data) => `<img style="height:960px" src="data:image/png;base64,${data}">`).join('')
         await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: `<body style="margin:0;padding:20px;display:flex;gap:10px;background:#888">${row}` })
         await run('Promise.all([...document.images].map((i) => i.decode())).then(() => 0)')
-        save(`phone-${theme}-${String(i / 4 + 1).padStart(2, '0')}`, await shoot())
+        save(`${prefix}phone-${theme}-${String(i / 4 + 1).padStart(2, '0')}`, await shoot())
       }
     }
     await browser.send('Target.closeTarget', { targetId })
-    return { ...facts, screens }
+    return { ...facts, screens, opened }
   }
 
   try {
@@ -311,6 +333,7 @@ async function main() {
     if (!wide.title) report('page', ['no <title>'])
     if (wide.shade === wideDark.shade) notes.push('light and dark have the same background: is one theme on purpose?')
     console.log(`"${wide.title}": ${wide.words} words, ${wide.screens} screens at 2K, ${phone.screens} on the phone`)
+    for (const { part, words, screens } of wide.opened) console.log(`#${part}: ${words} words, ${screens} screens at 2K, ${phone.opened.find((p) => p.part === part)?.screens ?? 'none'} on the phone`)
   } finally {
     await browser.close()
     close()

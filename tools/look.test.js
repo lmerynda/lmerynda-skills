@@ -80,16 +80,29 @@ test('a state that fails, and a fault only a state reveals', async () => {
   assert.match(run.text, /small text: #p .*state open/);
 });
 
+test('a part is opened by its address and seen to its end: its words, its screens, a fault below its first screen, one that opens nothing', async () => {
+  const run = await look(page(`<p>Picture</p><div style="height:900px"></div><a href="#trial">Trial</a><section id="details" hidden><h2>The trial</h2><div style="height:2000px"></div><p id="deep" style="font-size:8px">Deep down</p></section><p>End</p>
+    <script>const show = () => { details.hidden = location.hash !== '#trial'; if (!details.hidden) requestAnimationFrame(() => details.scrollIntoView()) }; onhashchange = show; show()</script>`), '--part', 'trial', '--part', 'gone');
+  assert.equal(run.status, 1);
+  assert.match(run.text, /"Łódź": 3 words, 1 screens at 2K, 2 on the phone/);
+  assert.match(run.text, /#trial: 4 words, 2 screens at 2K, 3 on the phone/);
+  assert.match(run.text, /small text: #deep .*#trial screen/);
+  assert.match(run.text, /#gone opens nothing/);
+  assert.doesNotMatch(run.text, /#deep .*#trial screen 1/, 'the first screen starts at the part');
+  for (const shot of ['part-trial-2k-light-01.png', 'part-trial-2k-dark-02.png', 'part-trial-phone-light-01.png']) assert.ok(run.shots.includes(shot), `${shot} missing from ${run.shots}`);
+});
+
 test('one theme only is a note, not a problem', async () => {
   const run = await look(page('<p style="color:#eee">Night</p>', 'body{background:#111;color:#eee}'));
   assert.equal(run.status, 0, run.text);
   assert.match(run.text, /note: light and dark have the same background/);
 });
 
-test('usage errors exit 2: missing page, no --out, a state without a name', async () => {
+test('usage errors exit 2: missing page, no --out, a state without a name, a part that is no id', async () => {
   assert.equal((await look(null)).status, 2);
   assert.equal((await start('x.html')).status, 2);
   assert.equal((await look(page('x'), '--state', 'document.title')).status, 2);
+  assert.equal((await look(page('x'), '--part', 'a b')).status, 2);
 });
 
 });

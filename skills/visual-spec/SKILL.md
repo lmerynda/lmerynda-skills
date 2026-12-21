@@ -84,25 +84,48 @@ Then stop work on the spec: this is the user's product call. In an unattended ru
 
 ## 6. Add the details
 
-After the yes the big picture stays on top, marked confirmed with the date, and settled choices become part of it. Then go part by part, the riskiest or the one the user asks about first:
+After the yes the big picture stays on top, as easy to take in as before, marked confirmed with the date. Settled choices become part of it. First check again what the details will rest on: a measured figure or a screenshot taken before the code last changed is measured or taken anew, or marked as old.
 
-- Its details open from that part of the picture and carry its name; no separate heap of edge cases or errors.
-- They answer, for that part: what the person sees in every state, what goes wrong and what they see then, which limits apply and who wins when two things happen at once, what must be in place first, which files change. A calculated figure says so beside it.
-- Run the **architect** skill first for a part whose code shape is not settled.
-- Check as in step 4 and publish after each part.
+Then go part by part, the riskiest or the one the user asks about first.
+
+**How a part opens.** From its own place in the picture and from a row of tiles under it that names every part. One part is open at a time, under the tiles, and it carries the part's name. Each has its own address (`#name`), which opens it directly. Back, Escape and a visible link close it and put the reader back where they were. At rest every part is closed.
+
+**What a part holds.** One question leads: the one that could still sink or change this part. It gets the largest visual; a proposed rule or value is tried on recorded data first, and the page says how thin that proof is. Around it, only what changes something for the reader or the builder: what the person sees in every state, what goes wrong and what they see then, limits, who wins when two things happen at once, what must be in place first, which files change. A message drawn on a screen is true in every case that shows it, also when the program cannot know what happened meanwhile. A calculated or guessed figure says so beside it. A part fits one screen at 2K, about 300 words besides quoted texts; the rest goes to the notes with the reason it was dropped.
+
+**What is still open.** A decision sits in its part, with its options, what each leads to and your suggestion. One short list under the parts links to all of them, beside the order of work where it matters.
+
+Run the **architect** skill first when a part changes who owns some data or state, or a protocol between programs.
 
 | the reader has to see | show |
 |---|---|
 | what a screen does in each case | the same screen in every state, in a row or with a switch |
 | what happens in what order, and who does it | lanes over time, stepped through, with what each party holds after each step |
-| when something happens | a true-to-scale timeline; two outcomes on the same axis when they differ |
+| when something happens, or how long it lasts | a true-to-scale timeline; the cases on the same axis when they differ |
+| who may do what, and when | a grid of the rules against the moments, today's rule as the first row |
+| which result leads to which decision | a map of the results with the decision in each area, drawn before the trial is run |
+| how a text changes | today's words beside the proposed ones, the changes marked |
 | how data is shaped and where it lives | one real record at each place it passes, with the changed fields marked |
 | which situations lead where | a state map; the **statechart** skill when it must be proven |
 | what a value or rule does | a control that recomputes the result with the code's own formula |
 | what gets touched | the few files and what changes in each; the **map-repo** skill for a whole repository |
 | quantities | a chart, by the **dataviz** skill where the harness has one |
 
-When a detail overturns the big picture, stop, redraw the picture and ask again. The spec is ready to build from when every detail in the notes sits on its part or was dropped for a reason.
+Check with a `--part` for each address. It shoots a part from its top to its end and prints its words and screens; a `--state` shoots one screen only:
+
+```sh
+node <skill dir>/scripts/look.mjs <page> --out <folder outside the repo> --part trial --part privacy
+```
+
+Open every picture. Then give the 2K pictures to a fresh agent that has not seen the feature, and ask which statements contradict each other or the big picture, what a builder would still have to guess, and what is said more surely than its evidence allows. Publish after each part when the user is following along, otherwise when all of them are checked.
+
+**When a detail touches the confirmed picture:**
+
+- It overturns the idea: stop, redraw the picture and ask again.
+- It weakens the idea, such as a cheaper way to most of the gain: put it as a decision in its part and tell the user first, before the rest of the report.
+- It corrects a number or a line: correct the picture, log it, and name it in the report with the words before and after.
+- It depends on an open decision: the picture stays until the user decides, then changes with it.
+
+The spec is ready to build from when every detail in the notes sits on its part or was dropped for a reason, and no decision is open.
 
 The page is the spec: when a decision falls or the code moves, edit it and publish it under the same name in the same piece of work. It describes the latest state; its history is a change log at the bottom, one dated line per change.
 
