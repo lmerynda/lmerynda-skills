@@ -3,7 +3,7 @@
 // usage: node look.mjs <page.html | folder with index.html | http(s) address> --out <folder> [--part <id>]... [--state "name=<js>"]...
 //
 // Writes one PNG per 2K screen and contact sheets of phone screens (four to a sheet), and prints what is broken:
-// cut or covered text, text too small or too faint, sideways overflow, script errors, requests that fail or leave
+// cut, covered or colliding text, text too small or too faint, sideways overflow, script errors, requests that fail or leave
 // the page's own address. A --part opens the page at #<id> and does the same for what that address opens, from where the
 // reader lands to its end, and counts its words. A --state runs its script on a freshly loaded page, then checks and shoots what is on
 // screen: use it for each step or option a reader can reach.
@@ -145,6 +145,7 @@ function inspect({ smallest, mobile }) {
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   const done = new Set()
+  let lines = []
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const element = node.parentElement
     if (!node.data.trim() || done.has(element) || element.closest('script,style,noscript,template,title,desc')) continue
@@ -159,6 +160,12 @@ function inspect({ smallest, mobile }) {
     const ink = rgba(element instanceof SVGElement ? (style.fill.startsWith('url') ? '#000' : style.fill) : style.color)
     if (ink[3] === 0 && !outlined && style.stroke === 'none') continue // hidden on purpose
     if (scrolledAway(element, box)) continue
+    // The middle of each line, where the letters are: the boxes of tight lines overlap without harm.
+    if (!(element instanceof SVGElement) && !pinned(element)) for (const own of element.childNodes) if (own.nodeType === Node.TEXT_NODE && own.data.trim()) {
+      range.selectNodeContents(own)
+      for (const r of range.getClientRects()) if (r.width > 2) lines.push({ element, left: r.left, right: r.right, top: r.top + r.height * 0.2, bottom: r.bottom - r.height * 0.2 })
+    }
+    range.selectNodeContents(node)
 
     const svg = element.closest('svg')
     const frame = svg?.getBoundingClientRect()
@@ -182,6 +189,7 @@ function inspect({ smallest, mobile }) {
     const above = points.map(([x, y]) => document.elementFromPoint(x, y)).filter((top) => top && top !== element && !element.contains(top) && !top.contains(element) && !seeThrough(top))
     if (above.some((top) => pinned(top) && !pinned(element))) continue // passing under a bar that stays; readable once scrolled
     const cover = above[0]
+    if (cover) lines = lines.filter((l) => l.element !== element)
     if (cover) say('covered', element, `by ${cover.tagName.toLowerCase()} "${(cover.textContent ?? '').trim().slice(0, 30)}"`)
 
     if (element.closest('[disabled],[aria-disabled=true]') || !points.length || cover) continue
@@ -196,6 +204,14 @@ function inspect({ smallest, mobile }) {
     const wants = size >= 24 || (size >= 18.6 && style.fontWeight >= 700) ? 3 : 4.5
     if (ratio < wants - 0.05) say('faint text', element, `contrast ${ratio.toFixed(1)}, wants ${wants}`)
   }
+
+  const collided = new Set()
+  lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
+    if (a.element.contains(b.element) || b.element.contains(a.element) || collided.has(a.element)) return
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) <= 2 || Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) <= 1) return
+    collided.add(a.element)
+    say('texts collide', a.element, `with "${b.element.textContent.trim().slice(0, 30)}"`)
+  }))
 
   // Labels drawn in one picture that run into each other.
   for (const svg of document.querySelectorAll('svg')) {

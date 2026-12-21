@@ -42,19 +42,21 @@ test('each fault is named: cut, covered, small, faint and colliding text, sidewa
     <p id="tiny" style="font-size:9px">Tiny words</p>
     <p id="faint" style="color:#777;background:#888">Faint words</p>
     <div id="wide" style="width:3000px">Wide</div>
+    <h2 id="head" style="width:200px;height:24px;margin:0">A heading that wraps</h2><p id="runs" style="margin:0">Runs into its second line</p>
     <button id="thin" style="height:16px;padding:0">Go</button>
     <svg viewBox="0 0 1200 100" width="100%"><text id="one" x="10" y="50" font-size="30" fill="currentColor">First label</text><text x="60" y="55" font-size="30" fill="currentColor">Second label</text>
     <text id="off" x="1150" y="90" font-size="30" fill="currentColor">Leaves the drawing</text></svg>`));
   assert.equal(run.status, 1, run.text);
-  for (const fault of [/cut off: #cut/, /covered: #under/, /small text: #tiny/, /faint text: #faint/, /page scrolls sideways/, /sticks out: #wide/, /hard to tap: #thin/, /labels collide: #one/, /cut by its drawing: #off/, /small text: #one .*phone/])
+  for (const fault of [/cut off: #cut/, /covered: #under/, /small text: #tiny/, /faint text: #faint/, /page scrolls sideways/, /sticks out: #wide/, /hard to tap: #thin/, /labels collide: #one/, /texts collide: #head .*with "Runs into/, /cut by its drawing: #off/, /small text: #one .*phone/])
     assert.match(run.text, fault);
 });
 
-test('what is fine is left alone: a radio button laid over its label, outlined and hidden text, a list scrolled in its own box, text passing under a bar that stays', async () => {
+test('what is fine is left alone: a radio button laid over its label, outlined and hidden text, a tight headline, a list scrolled in its own box, text passing under a bar that stays', async () => {
   const run = await look(page(`
     <label style="position:relative;display:inline-block;height:40px">Pick me<input type="radio" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0"></label>
     <p style="font-size:60px;margin:0;color:transparent;-webkit-text-stroke:2px light-dark(#036,#9cf)">9 of 9</p>
     <p style="font-size:60px;margin:0;color:light-dark(#fff,#111);-webkit-text-stroke:2px light-dark(#036,#9cf)">Hollow</p>
+    <p style="font-size:90px;line-height:1;margin:0">Big <b>and</b> tight</p><p style="margin:0">Small below it</p>
     <script>onresize = () => { document.querySelector('label').title = 'x' }</script>
     <div style="width:9px;overflow:hidden;color:transparent">Collapsed</div>
     <div style="height:60px;overflow:auto"><p>One</p><p>Two</p><p>Three</p><p>Four</p></div><div style="height:80px;background:#0a0"></div>
