@@ -10,7 +10,7 @@ How I work with Claude Code and Codex, as an always-on steering file, a router s
 | Router | `lmerynda-mode`: maps a task to a playbook and the skills it needs | by the agent for heavy runs, or by hand: `/lmerynda-mode`, `$lmerynda-mode` in Codex |
 | Granular skills | `git-discipline`, `live-verification`, `status-and-resume`, `supervisor-worker` | by the agent, when a description matches |
 | Principle skills | 17 `principle-*` skills (the 7 that restated a steering rule were dropped) | by the agent when the situation in the description comes up, by name, or routed from `lmerynda-mode` |
-| Workflow skills | `how`, `reframe`, `architect`, `arena`, `swarm`, `interrogate`, `council`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `statechart`, `correct`, `reflect`, `automate-me`, and more | by the agent when a description matches, by hand, or routed from a playbook |
+| Workflow skills | `how`, `reframe`, `architect`, `arena`, `swarm`, `interrogate`, `council`, `visual-spec`, `blast-radius`, `figure-it-out`, `recall`, `ketchup`, `show-me-your-work`, `statechart`, `correct`, `reflect`, `automate-me`, and more | by the agent when a description matches, by hand, or routed from a playbook |
 | Feedback loop | `reflect-sweep` nightly, `reflect-digest` weekly | scheduled tasks in the Claude desktop app |
 
 Every skill is loadable by the agent. `tools/check-skills.js` fails on `disable-model-invocation` or a Codex `allow_implicit_invocation` policy.
@@ -41,6 +41,7 @@ The idea-stage grilling uses [Matt Pocock's skills](https://github.com/mattpococ
 
 - `tools/extract.js`: typed prompts from Claude Code and Codex transcripts, with the agent text each one answered.
 - `tools/check-skills.js`: validates frontmatter, file references and skill cross-links. Run before every commit.
+- `tools/look.test.js`: tests `skills/visual-spec/scripts/look.mjs`, the page checker of the `visual-spec` skill, in a real headless Chrome or Edge: `node --test tools/look.test.js`, about 30 seconds.
 - `tools/find-old-root.js`: after a project move, lists files and worktree links that still point at the old location.
 - `tools/test-usefulness.js`: logs what unit tests were worth in a conversation (runs, real bugs caught, false alarms, bugs missed, tests written, verdict) to `~/.lmerynda-skills/test-usefulness.jsonl`; `report` groups the log by project and task difficulty. `node --test tools/test-usefulness.test.js` runs its tests.
 - `tools/port-pstack.js`: re-ports pstack from upstream.

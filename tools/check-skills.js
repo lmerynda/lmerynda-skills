@@ -3,8 +3,8 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), skillsDir = path.join(root, 'skills');
 const skills = fs.readdirSync(skillsDir).filter(d => fs.existsSync(path.join(skillsDir, d, 'SKILL.md')));
-// Skills this repo routes to but does not ship: Pocock's grilling set and the harness's own skill-creator.
-const EXTERNAL = new Set(['grilling', 'grill-me', 'grill-with-docs', 'domain-modeling', 'skill-creator']);
+// Skills this repo routes to but does not ship: Pocock's grilling set, the harness's own skill-creator and dataviz, Anthropic's frontend-design, and map-repo from zoom-in-architecture.
+const EXTERNAL = new Set(['grilling', 'grill-me', 'grill-with-docs', 'domain-modeling', 'skill-creator', 'frontend-design', 'dataviz', 'map-repo']);
 const problems = [];
 
 function walk(d) {
