@@ -1,78 +1,114 @@
 ---
 name: visual-spec
-description: "Write a feature's spec, plan or explanation as an HTML page whose visuals carry the understanding: the real screen in each state, a flow to step through, data moving, options side by side, a control that shows what a value does. Use when a feature is being specced, planned or designed, when the user asks for a spec, a plan page or an explainer, or when parts, states or steps would be clearer seen than read. Not for a question that a sentence or a small table answers."
+description: "Think a feature through with the user on an HTML page: first the big picture alone (what it is, what changes for the person, its main parts and how they work together, the choices that set its direction), then, once the user confirms it, the details, each on the part it belongs to. Use when a feature is being specced, planned or designed, when the user asks for a spec, a plan page or an explainer, or when parts, states or steps would be clearer seen than read. Not for a question that a sentence or a small table answers."
 ---
 
 # Visual spec
 
-After one minute with the page, the reader understands the feature better than after reading the same content as text. That is the bar for every choice below. A visual earns its place by showing something that text makes the reader imagine.
+The page is where the user thinks about a feature. It grows in two levels, on one address:
+
+1. **The big picture**, published alone. The user judges whether the idea is right.
+2. **The details**, only after that yes, each attached to the part of the big picture it belongs to.
+
+A wrong idea then costs one picture instead of a whole spec. The big picture has done its job when the user can see what is wrong with the idea, and every detail on it stands in the way.
 
 ## 1. Know the feature
 
-Read the code, docs and tests the feature touches before you draw anything. Write a notes file beside the page (not published) with:
+Read the code, docs and tests it touches first: the big picture is simple, and still has to be true. Keep a notes file beside the page (not published):
 
-- **Reader's questions**: the 8 to 12 things the reader has to understand or decide, most important first. Always among them: what changes compared with today, what disappears, what goes wrong and what the user then sees, which limits apply and who wins when two things happen at once, what must be in place and what it costs before it ships, what is still open. Write the one-line answer under each.
-- **Facts**: each with its `file:line`. Real screen text, field names, example data from fixtures or seeds, limits and timings from config.
-- **Consequences**: walk the feature through once as its user and once as its data, and write down what surprises you: work lost, a dead end, a promise the code does not keep. These are what the reader most needs to see.
-- **Status of each claim**: exists today, proposed by this spec, open, or not known. Never fill a gap with a plausible number or name. A measured figure (a recorded test, a log) beats a calculated one, and a calculated one says so beside the number, not in a footnote.
+- **The idea**, in five lines, before you draw: the problem and who has it; what the feature is; how it works overall; what changes for that person; what it rests on that nobody has shown yet. If a line will not come, read on, or settle it with the user (the **grilling** skill).
+- **Facts**, each with its `file:line` and marked as existing, proposed, open or not known. Never fill a gap with a plausible number or name.
+- **Consequences**: walk the feature through once as its user and once as its data. Write down what surprises you: work lost, a promise the code does not keep, a case where the feature does not help.
+- **Details for level 2**, sorted by part: limits, races, messages, edge cases, exact values, files.
 
-Run the **architect** skill first when the shape of the feature is not settled. A page about an unsettled design shows the candidates.
+One question decides where a finding goes: **would the user change or drop the idea because of it?** If yes, the big picture shows the consequence without its mechanics ("in a fight the ship is lost before the pilot is back", not the damage per second). If no, it waits in the notes.
 
-## 2. Choose what to show
+## 2. Draw the big picture
 
-Give each question the form that answers it:
+It shows these and nothing else:
+
+- **What the feature is**, for whom and against which problem, in a sentence or two.
+- **What changes for that person**: one telling moment, and what they have at the end of it. Today and proposed stand next to each other in the same form, the same things in the same order, so that the gain, or a missing gain, is the first difference seen. Cut a real screen down to the region that carries the change, close enough that its text can be read.
+- **The main parts and how they work together**: three to six, in the user's words, with the normal path through them. What is new to that person looks different from what they have today, also when its code already exists; a screen with anything new on it is not "today".
+- **What could overturn it**: an unproven assumption, a case it does not help, something it takes away. Draw it on the part where it bites, as visible as what speaks for the idea.
+- **One to three choices that change its direction**: the options, what each leads to, and the one you suggest. Draw each option in the shapes of the centre picture, cropped to the part that differs, so that the difference is the first thing seen: neither a new diagram to learn nor a full copy to compare. A choice that leaves the picture the same is a detail.
+
+Make it something to think with, not a poster:
+
+- One centre picture carries the idea. With all other text covered it still tells the story, and after a minute the reader could redraw it from memory.
+- Everything else is smaller, with room around it. Cover each element in turn: if the idea survives without it, remove it.
+- One or two screens at 2K, at most four on the phone, about 300 words including those inside mock screens. Over that, a detail has got in: move it to the notes.
+- Words are labels on the picture, beside what they name. A number appears only when its size is the point, and rounded.
+- All of it is visible at rest. A control may only redraw the picture for another choice.
+- One quiet line says that this is the big picture, not confirmed yet, with the date. The commit it was read from stays in the notes.
+
+## 3. Build it
+
+Take the look from the feature: the product's palette, type, shapes and objects, read from its own theme files. The layout follows from the centre picture, not from the project's earlier specs. Follow the **frontend-design** skill for the craft and for the generic looks to avoid.
+
+- One `.html` file, or a folder with `index.html` and its assets by relative path. Nothing loads from the internet. The `<title>` names the feature.
+- Works at 2560 px wide, where a screen is about 1,300 px high and holds the centre picture, and at 412 px, where the picture is drawn again for the narrow shape instead of shrunk. Text is at least 13 px at 2K and 12 px on the phone after scaling; what carries the idea is much larger.
+- Follows the reader's light or dark setting. Controls work by keyboard and touch. Motion only shows a change the reader caused.
+- Name people by their role (the shopper, the pilot, the owner), not "I" or "you".
+
+## 4. Look at it
+
+Run the check, with a `--state` for everything a reader can switch to:
+
+```sh
+node <skill dir>/scripts/look.mjs <page> --out <folder outside the repo> --state "optionB=document.querySelector('#b').click()"
+```
+
+It shoots every screen at 2K and phone width in light and dark, prints words and screens, and lists what is broken. Fix all of it. Then open every picture and fix what the check cannot see, such as a line through a label. Ask of the first screen: can someone think about the feature with this, or is it a dense poster?
+
+Then test the thinking. Give a fresh agent on your strongest model, which has not seen the feature, the 2K pictures and nothing else, and ask, in its own words:
+
+1. What is this, for whom, and why would they want it?
+2. How does it work overall? What does that person have at the end that they do not have today?
+3. Which choice would you question, and why?
+4. What would make this a bad idea?
+5. What did you skip or read twice?
+6. (once the others are answered) This is what the user asked for, in their words: … Is it the right idea? Yes or no, and what decides it.
+
+Compare with your five lines. If 1 or 2 is wrong or vague, the picture is at fault: redraw it, don't add a caption. If 4 misses the real weakness in your notes, the page hides it. What it skipped in 5 is redrawn or removed. A no in 6 goes back to step 1: the idea is wrong, not the page. After a change to the centre picture, test again with another fresh agent. Agents put up with clutter that people do not, so good answers do not prove that the page is calm: that is your own look. If you cannot start one, answer the questions yourself from the picture with its text covered.
+
+Check every claim on the page against your facts once more, and against newer evidence in the repo.
+
+## 5. Publish, and ask whether the idea is right
+
+Publish with spec-host, the local page server: its index page, http://127.0.0.1:5195/, shows the exact command under "Add a spec", and the command prints the PC link and the phone link. Open the published address to check it. When spec-host does not answer, give the file path and say so.
+
+The reply is both links, the idea as you understood it in two sentences, the choices with your suggestions, and one question: is this the right idea?
+
+Then stop work on the spec: this is the user's product call. In an unattended run, park it there and go on with other work. When the user corrects the idea, redraw the big picture and ask again.
+
+## 6. Add the details
+
+After the yes the big picture stays on top, marked confirmed with the date, and settled choices become part of it. Then go part by part, the riskiest or the one the user asks about first:
+
+- Its details open from that part of the picture and carry its name; no separate heap of edge cases or errors.
+- They answer, for that part: what the person sees in every state, what goes wrong and what they see then, which limits apply and who wins when two things happen at once, what must be in place first, which files change. A calculated figure says so beside it.
+- Run the **architect** skill first for a part whose code shape is not settled.
+- Check as in step 4 and publish after each part.
 
 | the reader has to see | show |
 |---|---|
-| what changes on screen | the real screen before and after, rebuilt at real size with its own colors, type and words |
-| what a screen does in each case | the same screen in every state, with a switch between them or all in a row |
+| what a screen does in each case | the same screen in every state, in a row or with a switch |
 | what happens in what order, and who does it | lanes over time, stepped through, with what each party holds after each step |
-| when something happens | a true-to-scale timeline; two outcomes on the same time axis when they differ |
-| how data is shaped and where it lives | one real record at each place it passes, with the fields that change marked |
-| which situations lead where | a state map with the normal path straight and the exceptions branching off; the **statechart** skill when it must be proven |
-| what a value or rule does | a control that recomputes the result on real data, using the code's own formula |
-| which option to pick | the options on the same example, side by side, with the difference marked |
-| what gets touched | the few files or parts involved and what changes in each; the **map-repo** skill for a whole repository |
+| when something happens | a true-to-scale timeline; two outcomes on the same axis when they differ |
+| how data is shaped and where it lives | one real record at each place it passes, with the changed fields marked |
+| which situations lead where | a state map; the **statechart** skill when it must be proven |
+| what a value or rule does | a control that recomputes the result with the code's own formula |
+| what gets touched | the few files and what changes in each; the **map-repo** skill for a whole repository |
 | quantities | a chart, by the **dataviz** skill where the harness has one |
 
-- One visual is the centre: it answers the most important question and could not exist in markdown. It comes first, large, and reads without a click, with the proposed state drawn beside today's. Spend most of the work there.
-- A browser on a 2K screen shows about 1,300 px of height, so the centre visual ends above that. The first screen answers the first half of the questions and the second screen the rest, each in one line or one mark on a visual. A centre visual with its answers scattered below loses to a plain document, because the reader stops before reaching them. Everything after the second screen is depth: options in full, exact texts, edge cases.
-- Several questions on one picture beat several pictures: the state map can also carry the timing, the screen can also carry the open decision, the failure and its message sit on the step where it fails.
-- Text is the label on a visual, next to the thing it explains. A paragraph no visual needs is cut or becomes a visual. No sentence repeats what the picture shows. Past about 1,500 words the page is a document again: cut, or fold what only the builder needs (files, tests, sources) into one closed section at the end. Behavior never goes in there: a limit, a race or an edge case is part of the feature.
-- Name people by their role (the shopper, the pilot, the owner), never "I" or "you" for more than one of them.
-- Mark the status of claims in the picture itself, one consistent way (for example solid for today, dashed for proposed), with the key where it is first used.
-- Put each open decision where it matters in the visuals, and list them all once near the top with links. Each has the options, what each leads to, and the one you suggest.
+When a detail overturns the big picture, stop, redraw the picture and ask again. The spec is ready to build from when every detail in the notes sits on its part or was dropped for a reason.
 
-## 3. Give it its own form
+The page is the spec: when a decision falls or the code moves, edit it and publish it under the same name in the same piece of work. It describes the latest state; its history is a change log at the bottom, one dated line per change.
 
-Take the look from the feature: the product's palette, type, shapes and objects, read from its own theme files. The layout follows from the centre visual. Look at the project's earlier specs and do not reuse their layout. Follow the **frontend-design** skill for the craft and for the generic looks to avoid. No rows of equal cards, icon bullets, hero banners or numbered section headings by habit.
+## When two steps do not fit
 
-## 4. Build
-
-- One `.html` file, or a folder with `index.html` and its assets by relative path. Nothing loads from the internet.
-- Works at 2560 px wide and at 412 px. At 2K, use the width: the visual large, its notes beside it. On the phone, draw it again for the narrow shape (lanes become a vertical list, side by side becomes stacked) instead of shrinking it. Text is at least 13 px at 2K and 12 px on the phone after scaling.
-- Follows the reader's light or dark setting. Put colors in variables, mock screens included if the product has both themes.
-- Everything that matters is visible at rest. Clicking adds depth; it never hides the main point, the proposed state or an open decision. A stepper starts on its most telling step and shows where it is. A slider or switch shows, without being touched, what its other positions lead to.
-- Draw diagrams in HTML and CSS or inline SVG, from data in the page's script where parts repeat, so that an update is a change of data.
-- Controls work by keyboard and touch. Motion only shows a change the reader caused, and respects reduced motion.
-- The `<title>` names the feature. The date and the commit the facts were read from are on the page.
-
-## 5. Look at it
-
-Run the check, with a `--state` for every step, option and value a reader can reach:
-
-```sh
-node <skill dir>/scripts/look.mjs <page> --out <folder outside the repo> --state "step3=document.querySelector('#next').click()"
-```
-
-It shoots every screen at 2K and phone width in light and dark, and lists cut, covered, small, faint and colliding text, sideways scrolling, script errors and outside requests. Fix all of them. Then open the pictures, all of them, and fix what the check cannot see: a cramped label, an arrow to the wrong place, an empty half screen, lines that cross and cannot be followed, a phone version that lost the point or takes more than about 12 screens.
-
-Then test the reading. Give the first two 2K pictures and the reader's questions, without your answers, to a fresh agent that has not seen the feature, and nothing else. Ask for an answer or "not shown", and for what was hard to read. Every wrong or missing answer is a fault of the page: put the answer on a visual the reader already looks at, and test again with another fresh agent. If you cannot start one, compare the two pictures with your list yourself, question by question. Check every number, name and quote on the page against your facts once more.
-
-## 6. Publish and keep it true
-
-Publish with spec-host, the local page server: its index page, http://127.0.0.1:5195/, shows the exact command under "Add a spec", and the command prints the PC link and the phone link. Its README, "What a spec may use", has the limits. Open the published address to check it. When spec-host does not answer, give the file path and say so.
-
-The reply is the link for this PC, the link for the phone, one sentence on what the page shows, and the open decisions. Do not retell the page.
-
-The page is the spec, so it changes with the feature: when a decision falls or the code moves, edit the same page and publish it under the same name, in the same piece of work. A settled decision becomes part of the design and leaves the open list. The page always describes the latest state; its history is in the change log at the bottom, one dated line per change.
+- **The user asks for details straight away**: draw the big picture first anyway, then open the part they asked about in the same run. Say that the picture is not confirmed.
+- **The user has already agreed the idea**, here or in a plan: draw it from their words, mark it confirmed, and go on to the details.
+- **A tiny feature**, one part and no choice of direction: one page at once, its few details on the picture. If a sentence does it, no page.
+- **Explaining something that exists**: nothing to confirm. Draw the big picture, then open the parts the reader asks about.

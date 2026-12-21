@@ -20,7 +20,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 - About to ask "which approach" or "what should this do" → classify it first. If running something could answer it (behavior, timing, layout, output, perf), it is not the user's question. Sketch it via the Prototype playbook and let the result decide. Ask only for product, taste or irreversible calls.
 - Any code → name the data shape first, and pick its structure per **principle-model-the-domain**.
 - Code crossing a function boundary → the **architect** skill.
-- A spec, plan or explanation the user will read → the **visual-spec** skill: a page, not a wall of markdown.
+- A spec, plan or explanation the user will read → the **visual-spec** skill: the big picture on a page first, the details once the user says it is right.
 - Parallel fan-out → the **swarm** skill for coverage, races and exploration. **arena** for design or code bakeoffs, and for creative variants (independent seeds, generate wide, narrow to the best few).
 - Contested design or a risky diff → the **interrogate** skill before landing. The **blast-radius** skill when the change can break something outside the diff.
 - The user says "council" → the **council** skill. Its seats are in that skill, not in `references/model-roles.md`.
